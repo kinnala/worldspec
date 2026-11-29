@@ -13,7 +13,7 @@ def test_example_resolves(example):
     p = load(example)
     assert [g.name for g in p.groups] == ["hub", "pvp", "smp", "creative"]  # required group first
     assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "ffa_arena", "smp", "smp_nether", "smp_end", "creative"]
-    assert set(p.plugins) == {"fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
+    assert set(p.plugins) == {"duels", "fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
                               "multiverse-netherportals", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard"}
     assert p.plugins["worldedit"] == ["requires/worldguard"]
     assert p.plugins["voidgen"] == ["world/hub", "world/pvp_lobby"]

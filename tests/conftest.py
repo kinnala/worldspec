@@ -18,6 +18,7 @@ PLUGIN_NAMES = {
     "griefprevention": "GriefPrevention",
     "viaversion": "ViaVersion",
     "viabackwards": "ViaBackwards",
+    "duels": "Duels",
     "fancynpcs": "FancyNpcs",
     "luckperms": "LuckPerms",
     "worldguard": "WorldGuard",

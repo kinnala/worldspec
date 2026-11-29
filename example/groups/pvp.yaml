@@ -3,5 +3,9 @@ kind: Group
 name: pvp
 worlds: [pvp_lobby, ffa_arena]
 requires: [hub]
+plugins: [duels]   # trial
+files:
+  - from: config/duels.yml
+    to: plugins/Duels/config.yml
 inventories:
   share: [all]        # PvP kits stay separate from SMP items

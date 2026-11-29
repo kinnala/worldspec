@@ -25,7 +25,7 @@ echo "--- FancyNpcs log lines"
 grep -iE 'fancynpcs|\[npc' /tmp/server.log | head -40
 echo "---"
 
-for p in Essentials FancyNpcs GriefPrevention LuckPerms Multiverse-Core WorldGuard ViaVersion ViaBackwards; do
+for p in Essentials FancyNpcs GriefPrevention LuckPerms Multiverse-Core WorldGuard ViaVersion ViaBackwards Duels; do
   check "plugin $p enabled" "grep -q 'Enabling $p' /tmp/server.log"
 done
 check "no plugin failed to enable" "! grep -E 'Error occurred while enabling|Could not load .*plugins/' /tmp/server.log"

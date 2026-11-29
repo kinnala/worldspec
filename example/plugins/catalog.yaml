@@ -74,3 +74,9 @@ viabackwards:                    # lets older clients join (e.g. bots that speak
   project: viabackwards
   version: "5.12.3"
   requires: [viaversion]
+
+duels:                           # Duels Optimised: 1v1 and party duels, kits, arenas, queues, ELO
+  source: modrinth
+  project: duels-optimised
+  version: "8.4"
+  keep: [users/, playerkits/, customkits/]   # stats and ELO, kit layouts, player-made kits
