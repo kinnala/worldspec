@@ -1,0 +1,89 @@
+# Builds the example server, runs it on real Paper in Docker, and checks what unit tests cannot:
+# that every plugin loads on this Minecraft version, the startup commands succeed, and the
+# plugin details the spec relies on (world names, GriefPrevention modes, NPCs) hold.
+name: e2e
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["example/**", "src/**", "dist/**", ".github/workflows/e2e.yml"]
+  push:
+    paths: [".github/workflows/e2e.yml"]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      COMPOSE: docker compose -f example/compose.yaml
+      CONSOLE: docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py console
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install worldspec
+        run: pip install -e .
+
+      - name: Validate
+        run: worldspec validate example/servers/main.yaml -v
+
+      - name: Lock (resolve Paper and plugins)
+        run: worldspec lock example/servers/main.yaml
+
+      - name: Build
+        # --accept-eula: the throwaway server that pastes the schematics accepts the Minecraft EULA
+        run: >-
+          worldspec build example/servers/main.yaml -o build
+          --baker-jar dist/worldspec-baker.jar --accept-eula --java "$JAVA_HOME/bin/java"
+
+      - name: Build image
+        run: docker build -t worldspec-example build/
+
+      - name: Start server
+        run: |
+          $COMPOSE up -d
+          .github/e2e/wait-healthy.sh
+
+      - name: Check
+        run: .github/e2e/check.sh
+
+      - name: Restart on the same volume
+        run: |
+          $COMPOSE restart mc
+          .github/e2e/wait-healthy.sh
+          $CONSOLE mv list
+          docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py audit
+
+      - name: Collect logs and config
+        if: always()
+        run: |
+          mkdir -p e2e-out
+          $COMPOSE logs --no-color > e2e-out/compose.log 2>&1 || true
+          id=$($COMPOSE ps -aq mc) || true
+          if [ -n "$id" ]; then
+            docker cp "$id:/papermc/server/logs" e2e-out/server-logs || true
+            docker cp "$id:/papermc/server/plugins/GriefPreventionData/config.yml" e2e-out/griefprevention.yml || true
+          fi
+          cp build/plan.json example/plugins.lock e2e-out/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ github.run_id }}
+          path: e2e-out/
+
+      - name: Stop
+        if: always()
+        run: $COMPOSE down -v || true
