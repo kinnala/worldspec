@@ -10,3 +10,5 @@ GriefPrevention:
       smp: Disabled
       smp_nether: Disabled
       smp_end: Disabled
+      arenas: Disabled         # created by ZonePractice Pro (trial)
+      arenas_copy: Disabled
