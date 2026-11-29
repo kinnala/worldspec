@@ -19,6 +19,10 @@ modes = yaml.safe_load(open(sys.argv[1]))["GriefPrevention"]["Claims"]["Mode"]
 for world, mode in sorted(modes.items()):
     print(f"{world}: {mode}")
 EOF
+echo "--- startup command replies for NPCs"
+grep -A2 '\] > npc ' /tmp/server.log | head -60
+echo "--- FancyNpcs log lines"
+grep -iE 'fancynpcs|\[npc' /tmp/server.log | head -40
 echo "---"
 
 for p in Essentials FancyNpcs GriefPrevention LuckPerms Multiverse-Core WorldGuard; do
@@ -27,8 +31,9 @@ done
 check "no plugin failed to enable" "! grep -E 'Error occurred while enabling|Could not load .*plugins/' /tmp/server.log"
 check "EssentialsX does not warn about the server version" \
   "! grep -iE '\[Essentials\].*(unsupported|not supported)' /tmp/server.log"
-for w in hub creative smp pvp_lobby; do
-  check "world $w listed by Multiverse" "grep -qw '$w' /tmp/mv.txt"
+# `mv list` shows aliases; GriefPrevention's saved config names every loaded world as Paper does
+for w in hub pvp_lobby ffa_arena smp smp_nether smp_end creative; do
+  check "world $w loaded under that name" "grep -q '^$w: ' /tmp/gp-modes.txt"
 done
 for n in to_creative to_smp to_pvp; do
   check "NPC $n exists" "grep -q '$n' /tmp/npc.txt"
