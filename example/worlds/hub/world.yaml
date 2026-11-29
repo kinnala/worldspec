@@ -24,3 +24,19 @@ gamerules:                     # Minecraft 26.x names (renamed from doDaylightCy
 files:
   - from: config/regions.yml
     to: plugins/WorldGuard/worlds/hub/regions.yml
+commands:
+  # Teleport NPCs on the spawn platform, facing the player who spawns at (0.5, 65, 0.5) looking north.
+  # FancyNpcs' folder is rebuilt on every start, so they are created fresh each time and never duplicate.
+  # {player} is FancyNpcs' placeholder (the clicking player), not a worldspec one.
+  - "npc create to_creative --location -2.5 65 -2.5 --world {world}"
+  - "npc displayname to_creative <gold>Creative"
+  - "npc turn_to_player to_creative true"
+  - "npc action to_creative any_click add console_command mv tp {player} creative"
+  - "npc create to_smp --location 0.5 65 -2.5 --world {world}"
+  - "npc displayname to_smp <green>SMP"
+  - "npc turn_to_player to_smp true"
+  - "npc action to_smp any_click add console_command mv tp {player} smp"
+  - "npc create to_pvp --location 3.5 65 -2.5 --world {world}"
+  - "npc displayname to_pvp <red>PvP"
+  - "npc turn_to_player to_pvp true"
+  - "npc action to_pvp any_click add console_command mv tp {player} pvp_lobby"

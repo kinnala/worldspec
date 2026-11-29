@@ -18,6 +18,5 @@ gamerules:
   advance_time: false
   spawn_mobs: false
 commands:
-  # FancyNpcs or Citizens commands that create this lobby's NPCs go here; they run on every
-  # start, after the plugin folders were rebuilt, so they never pile up duplicates.
+  # NPC commands run on every start, after the plugin folders were rebuilt (see worlds/hub).
   - "say {world} is ready"

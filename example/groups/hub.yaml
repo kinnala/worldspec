@@ -2,3 +2,4 @@ apiVersion: worldspec/v1
 kind: Group
 name: hub
 worlds: [hub]
+plugins: [fancynpcs]

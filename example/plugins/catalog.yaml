@@ -44,8 +44,14 @@ luckperms:
                                  # without one, permissions sit in luckperms-h2-v2.mv.db and are lost
   keep: [libs/]                  # not player state: a download cache, so it isn't refetched every start
 
-essentialsx:
+fancynpcs:                       # FancyNpcs from the FancyPlugins suite (FancyInnovations); data folder plugins/FancyNpcs
   source: modrinth
-  project: essentialsx
-  version: "2.22.0"            # 2.21.x does not run on Minecraft 26.x
-  keep: [userdata/]              # homes, balances
+  project: fancynpcs
+  version: "2.12.1+383"          # beta channel; supports Paper 26.3
+                                 # no keep: NPCs are authored by startup commands and recreated on every start
+
+uxmessentials:
+  source: modrinth
+  project: uxmessentials
+  version: "0.10.1"              # alpha; Paper 26.2+
+  keep: [data/]                  # SQLite database (homes, balances, warps, vaults): plugins/uxmEssentials/data/

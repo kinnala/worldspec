@@ -62,6 +62,6 @@ def test_schema_errors_are_reported_with_location(example):
 
 
 def test_keep_paths_must_be_directories(example):
-    edit_yaml(example / "plugins" / "catalog.yaml", lambda d: d["essentialsx"].update(keep=["userdata.yml"]))
-    with pytest.raises(SpecError, match="essentialsx/keep/0"):
+    edit_yaml(example / "plugins" / "catalog.yaml", lambda d: d["uxmessentials"].update(keep=["userdata.yml"]))
+    with pytest.raises(SpecError, match="uxmessentials/keep/0"):
         load(example)

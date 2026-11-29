@@ -137,7 +137,7 @@ Things learned on 26.x that the builder now handles:
 | `allow-nether` moved to `config/paper-global.yml` (`misc.enable-nether`) | set to false by default; Multiverse owns all dimensions |
 | The End environment is `the_end` in Multiverse 5 commands | mapped from `environment: end` |
 | A pre-26.1 world cannot be used as a template directly | the build tells you to upgrade it first |
-| EssentialsX 2.21 and 2.22 refuse to run on 26.3 | the example keeps it in the catalog; pick a version that supports your server |
+| EssentialsX 2.21 and 2.22 refuse to run on 26.3 | the example uses uxmEssentials (Paper 26.2+) instead, with its NPC and world modules turned off |
 | LuckPerms without a database keeps permissions in a file in its plugin folder | use a database (as the example does), or they are lost on restart |
 
 Multiverse command syntax is generated from templates (`commandTemplates:` in the server
