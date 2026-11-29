@@ -9,11 +9,11 @@ java: 25
 jvm:
   memory: 4G
 defaultWorld: hub
-groups: [hub, pvp, smp]
+groups: [hub, pvp, smp, creative]
 plugins: [luckperms]   # EssentialsX is in the catalog but does not run on 26.3 yet
 serverProperties:
-  motd: "worldspec example"
-  max-players: 50
+  motd: "ironcopper v2"
+  max-players: 16
   difficulty: normal
   online-mode: false
   white-list: false

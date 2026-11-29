@@ -1,0 +1,18 @@
+apiVersion: worldspec/v1
+kind: World
+name: creative
+map:
+  source: vanilla
+  type: flat
+  seed: 1
+multiverse:
+  alias: "&4Creative"
+  gamemode: creative
+  difficulty: peaceful
+  pvp: false
+  adjust-spawn: false
+gamerules:
+  advance_time: false
+  advance_weather: false
+  spawn_mobs: false
+  keep_inventory: true

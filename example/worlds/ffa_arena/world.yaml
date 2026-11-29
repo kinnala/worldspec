@@ -1,12 +1,12 @@
 apiVersion: worldspec/v1
 kind: World
-name: pvp_arena
+name: ffa_arena
 map:
   source: vanilla
   type: flat
   seed: 1
 multiverse:
-  alias: "&4Arena"
+  alias: "&4FFA Arena"
   gamemode: survival
   difficulty: normal
   pvp: true

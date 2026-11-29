@@ -1,8 +1,7 @@
 apiVersion: worldspec/v1
 kind: Group
 name: pvp
-worlds: [pvp_lobby, pvp_arena]
+worlds: [pvp_lobby, ffa_arena]
 requires: [hub]
-plugins: [worldguard]
 inventories:
   share: [all]        # PvP kits stay separate from SMP items

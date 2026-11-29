@@ -7,6 +7,6 @@ map:
   type: normal
   seed: "worldspec"
 multiverse:
-  alias: "&2Survival"
+  alias: "&2SMP"
   gamemode: survival
   difficulty: normal

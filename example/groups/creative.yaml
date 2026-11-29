@@ -1,0 +1,5 @@
+apiVersion: worldspec/v1
+kind: Group
+name: creative
+worlds: [creative]
+requires: [hub]
