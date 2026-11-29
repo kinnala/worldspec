@@ -9,6 +9,9 @@ const mode = process.argv[2]
 const name = process.env.BOT_NAME || 'WorldspecBot'
 const bot = mineflayer.createBot({
   host: '127.0.0.1', port: 25565, username: name, auth: 'offline', version: '26.1',
+  // Stand still: with physics on, the bot's simulated movement (through ViaBackwards) got it
+  // kicked for invalid_player_movement. It still confirms teleports and reports its position.
+  physicsEnabled: false,
 })
 const say = (msg) => console.log(`bot: ${msg}`)
 const diamonds = () => bot.inventory.items()

@@ -34,6 +34,10 @@ start_bot() {
 stop_bot() {
   wait $bot_pid; local code=$?
   cat /tmp/bot.log
+  if [ $code -ne 0 ]; then
+    echo "--- server log around the bot"
+    $compose logs --no-color mc | grep -iE -B2 -A8 "$name|moved|kick" | tail -60
+  fi
   return $code
 }
 
