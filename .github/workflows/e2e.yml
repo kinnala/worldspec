@@ -33,6 +33,18 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install the test bot
+        # mineflayer speaks up to 26.1; ViaVersion + ViaBackwards (test image only) bridge to 26.3
+        run: |
+          mkdir -p "$RUNNER_TEMP/bot"
+          cp .github/e2e/bot.mjs "$RUNNER_TEMP/bot/"
+          npm install --prefix "$RUNNER_TEMP/bot" --no-save mineflayer@4.39.0
+          echo "BOT_DIR=$RUNNER_TEMP/bot" >> "$GITHUB_ENV"
+
       - name: Install worldspec
         run: pip install -e .
 
@@ -48,6 +60,17 @@ jobs:
           worldspec build example/servers/main.yaml -o build
           --baker-jar dist/worldspec-baker.jar --accept-eula --java "$JAVA_HOME/bin/java"
 
+      - name: Add ViaVersion and ViaBackwards (test image only)
+        # Not part of the example spec: they only let the 26.1 test bot join. Every jar in
+        # build/plugins/ is linked into the server at start.
+        run: |
+          for p in viaversion viabackwards; do
+            curl -fsSL "https://api.modrinth.com/v2/project/$p/version" \
+              | jq -r '.[] | select(.version_number == "5.12.3") | .files[] | select(.primary) | .url' \
+              | xargs curl -fsSL -o "build/plugins/$p.jar"
+          done
+          ls -l build/plugins/via*.jar
+
       - name: Build image
         run: docker build -t worldspec-example build/
 
@@ -59,12 +82,19 @@ jobs:
       - name: Check
         run: .github/e2e/check.sh
 
+      - name: Bot joins and leaves
+        run: .github/e2e/player.sh play
+
       - name: Restart on the same volume
         run: |
           $COMPOSE restart mc
           .github/e2e/wait-healthy.sh
-          $CONSOLE mv list
-          docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py audit
+
+      - name: Player data survived the restart
+        run: .github/e2e/player.sh verify
+
+      - name: Audit (plugin files that would be lost on the next restart)
+        run: docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py audit
 
       - name: Collect logs and config
         if: always()
