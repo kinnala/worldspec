@@ -10,7 +10,7 @@ jvm:
   memory: 4G
 defaultWorld: hub
 groups: [hub, pvp, smp, creative]
-plugins: [luckperms, essentialsx]
+plugins: [luckperms, essentialsx, viabackwards]   # viabackwards brings viaversion
 serverProperties:
   motd: "ironcopper v2"
   max-players: 16

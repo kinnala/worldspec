@@ -16,6 +16,8 @@ PLUGIN_NAMES = {
     "multiverse-netherportals": "Multiverse-NetherPortals",
     "essentialsx": "Essentials",
     "griefprevention": "GriefPrevention",
+    "viaversion": "ViaVersion",
+    "viabackwards": "ViaBackwards",
     "fancynpcs": "FancyNpcs",
     "luckperms": "LuckPerms",
     "worldguard": "WorldGuard",

@@ -63,3 +63,14 @@ griefprevention:
   version: "16.18.8"
   folder: GriefPreventionData    # its data folder is not named after the plugin
   keep: [ClaimData/, PlayerData/]  # claims, and each player's claim blocks
+
+viaversion:                      # lets newer clients join
+  source: modrinth
+  project: viaversion
+  version: "5.12.3"
+
+viabackwards:                    # lets older clients join (e.g. bots that speak 26.1, as in the e2e test)
+  source: modrinth
+  project: viabackwards
+  version: "5.12.3"
+  requires: [viaversion]

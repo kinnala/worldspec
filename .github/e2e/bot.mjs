@@ -1,8 +1,8 @@
 // A test player for the e2e run: joins the example server, reports what it has, and leaves.
 //   node bot.mjs give      join, wait until the console has given it 3 diamonds, leave
 //   node bot.mjs check     join, report its diamonds, stay 20 s for console checks, leave
-// It speaks 26.1 (the newest version mineflayer knows); ViaVersion and ViaBackwards on the
-// test server translate. Prints "bot: ..." lines that player.sh waits for.
+// It speaks 26.1 (the newest version mineflayer knows); the example's ViaVersion and
+// ViaBackwards translate. Prints "bot: ..." lines that player.sh waits for.
 import mineflayer from 'mineflayer'
 
 const mode = process.argv[2]
