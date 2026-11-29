@@ -38,8 +38,12 @@ done
 for n in to_creative to_smp to_pvp; do
   check "NPC $n exists in hub" "grep -E '$n .* in hub' /tmp/npc.txt >/dev/null"
 done
-echo "--- npc info to_creative"; console npc info to_creative | tee /tmp/npc-info.txt
-check "NPC to_creative teleports to creative" "grep -q 'mv tp {player} creative' /tmp/npc-info.txt"
+for pair in to_creative:creative to_smp:smp to_pvp:pvp_lobby; do
+  n=${pair%%:*} w=${pair#*:}
+  console npc action "$n" any_click list > "/tmp/npc-$n.txt"
+  check "NPC $n teleports to $w" "grep -q 'console_command: mv tp {player} $w\$' /tmp/npc-$n.txt"
+done
+echo "--- actions of to_creative"; cat /tmp/npc-to_creative.txt
 check "FancyNpcs loaded every NPC" "! grep -E 'Could not (load npc|find action)' /tmp/server.log"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
