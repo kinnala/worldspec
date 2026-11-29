@@ -6,9 +6,9 @@ name: e2e
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["example/**", "src/**", "dist/**", ".github/workflows/e2e.yml"]
+    paths: ["example/**", "src/**", "dist/**", ".github/workflows/e2e.yml", ".github/e2e/**"]
   push:
-    paths: [".github/workflows/e2e.yml"]
+    paths: [".github/workflows/e2e.yml", ".github/e2e/**"]
 
 concurrency:
   group: e2e-${{ github.ref }}
