@@ -76,10 +76,10 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert not (out / "worlds/hub/uid.dat").exists()
     assert not (out / "worlds/hub/data/paper/metadata.dat").exists()  # world UUID: per copy
     assert (out / "worlds/pvp_lobby/region").is_dir()
-    assert not (out / "worlds/pvp_arena").exists() and not (out / "seeds").exists()
+    assert not (out / "worlds/ffa_arena").exists() and not (out / "seeds").exists()
 
     props = dict(l.split("=", 1) for l in (out / "server.properties").read_text().splitlines())
-    assert props["level-name"] == "hub" and props["motd"] == "worldspec example"
+    assert props["level-name"] == "hub" and props["motd"] == "ironcopper v2"
     assert "rcon.password" not in props
     bukkit = yaml.safe_load((out / "files/bukkit.yml").read_text())
     assert bukkit["settings"]["world-container"] == "worlds"
@@ -101,7 +101,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert paths["smp"] == "worlds/hub/dimensions/minecraft/smp"
     cmds = [(c["cmd"], c["when"]) for c in plan["commands"]]
     assert ("mv import pvp_lobby normal -g VoidGen", "always") in cmds
-    assert ("mv create pvp_arena normal -s 1 -t flat", "always") in cmds
+    assert ("mv create ffa_arena normal -s 1 -t flat", "always") in cmds
     assert ("mv import smp normal", "if-present:smp") in cmds
     assert ("mv create smp_nether nether -s worldspec", "if-missing:smp_nether") in cmds
     assert ("mv create smp_end the_end -s worldspec", "if-missing:smp_end") in cmds
@@ -134,10 +134,10 @@ def test_offline_build_uses_cache_only(example, http, tmp_path):
 
 
 def test_templates_and_scripts(example, http, tmp_path):
-    # pvp_arena from a template folder, smp from a script (persistent -> ships as a seed)
-    make_dim(example / "worlds/pvp_arena/map")
-    (example / "worlds/pvp_arena/map/session.lock").write_text("x")
-    edit_yaml(example / "worlds/pvp_arena/world.yaml",
+    # ffa_arena from a template folder, smp from a script (persistent -> ships as a seed)
+    make_dim(example / "worlds/ffa_arena/map")
+    (example / "worlds/ffa_arena/map/session.lock").write_text("x")
+    edit_yaml(example / "worlds/ffa_arena/world.yaml",
               lambda d: d.update(map={"source": "template", "path": "map", "minecraft": "26.3"}))
     script = example / "worlds/smp/gen.py"
     script.write_text(
@@ -152,18 +152,18 @@ def test_templates_and_scripts(example, http, tmp_path):
     do_lock(example, http)
     plan = do_build(example, http, tmp_path)
     out = tmp_path / "out"
-    assert (out / "worlds/pvp_arena/region").is_dir() and not (out / "worlds/pvp_arena/session.lock").exists()
+    assert (out / "worlds/ffa_arena/region").is_dir() and not (out / "worlds/ffa_arena/session.lock").exists()
     assert (out / "seeds/smp/region").is_dir()  # the Overworld of a whole-level export
     cmds = [c["cmd"] for c in plan["commands"]]
-    assert "mv import pvp_arena normal" in cmds and "mv import smp normal" in cmds
+    assert "mv import ffa_arena normal" in cmds and "mv import smp normal" in cmds
     do_build(example, http, tmp_path)
     assert (tmp_path / "script-runs").read_text() == "ran\n"  # cached
 
 
 def test_template_newer_than_server_is_rejected(example, http, tmp_path):
-    make_level(example / "worlds/pvp_arena/map", version="27.1")
-    make_dim(example / "worlds/pvp_arena/map/dimensions/minecraft/overworld")
-    edit_yaml(example / "worlds/pvp_arena/world.yaml",
+    make_level(example / "worlds/ffa_arena/map", version="27.1")
+    make_dim(example / "worlds/ffa_arena/map/dimensions/minecraft/overworld")
+    edit_yaml(example / "worlds/ffa_arena/world.yaml",
               lambda d: d.update(map={"source": "template", "path": "map", "minecraft": "26.3"}))
     do_lock(example, http)
     with pytest.raises(BuildError, match="newer than the server"):
@@ -171,9 +171,9 @@ def test_template_newer_than_server_is_rejected(example, http, tmp_path):
 
 
 def test_pre_26_template_is_rejected_on_26(example, http, tmp_path):
-    make_level(example / "worlds/pvp_arena/map", version="1.21.8")
-    make_dim(example / "worlds/pvp_arena/map")  # region/ next to level.dat: old layout
-    edit_yaml(example / "worlds/pvp_arena/world.yaml",
+    make_level(example / "worlds/ffa_arena/map", version="1.21.8")
+    make_dim(example / "worlds/ffa_arena/map")  # region/ next to level.dat: old layout
+    edit_yaml(example / "worlds/ffa_arena/world.yaml",
               lambda d: d.update(map={"source": "template", "path": "map", "minecraft": "1.21.8"}))
     do_lock(example, http)
     with pytest.raises(BuildError, match="pre-26.1 world"):
@@ -182,7 +182,7 @@ def test_pre_26_template_is_rejected_on_26(example, http, tmp_path):
 
 def test_old_gamerule_names_are_rejected_on_26(example):
     from worldspec.spec import load_project
-    edit_yaml(example / "worlds/pvp_arena/world.yaml", lambda d: d.update(gamerules={"keepInventory": True}))
+    edit_yaml(example / "worlds/ffa_arena/world.yaml", lambda d: d.update(gamerules={"keepInventory": True}))
     with pytest.raises(SpecError, match="'keepInventory' was renamed in Minecraft 26.1: use 'keep_inventory'"):
         load_project(example / "servers/main.yaml")
 
