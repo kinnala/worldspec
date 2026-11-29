@@ -24,6 +24,7 @@ class Fragment:
     origin: str
     source: Path | None = None
     data: object = MISSING  # for generated fragments (already parsed)
+    recopy: bool = False  # copied again after the server has started, before the startup commands
 
     def load(self):
         if self.data is not MISSING:
@@ -43,8 +44,13 @@ def fragments_from(entries, base: Path, origin: str):
     out = []
     for f in entries:
         merge = f.get("merge") or _default_merge(f["to"])
-        out.append(Fragment(f["to"], merge, origin, base / f["from"]))
+        out.append(Fragment(f["to"], merge, origin, base / f["from"], recopy=bool(f.get("recopy"))))
     return out
+
+
+def recopy_targets(fragments) -> list:
+    """Targets that any fragment asks to be copied again before the startup commands."""
+    return sorted({f.to for f in fragments if f.recopy})
 
 
 def _default_merge(to: str):

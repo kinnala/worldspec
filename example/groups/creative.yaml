@@ -3,3 +3,18 @@ kind: Group
 name: creative
 worlds: [creative]
 requires: [hub]
+plugins: [griefprevention]
+files:
+  # GriefPrevention reads world modes when it starts, before Multiverse has loaded any world but
+  # the default one, and then rewrites this file with only those worlds. recopy puts the file
+  # back once the server is up; gpreload then applies it to every loaded world.
+  - from: config/griefprevention.yml
+    to: plugins/GriefPreventionData/config.yml
+    recopy: true
+  # GriefPrevention's data format version (3 for 16.18.x). Without it, GriefPrevention takes
+  # PlayerData/ for the pre-UUID format on every start and renames each player's file to a new,
+  # made-up UUID, so claim blocks are lost. Check this number when upgrading GriefPrevention.
+  - from: config/griefprevention-schema-version
+    to: plugins/GriefPreventionData/_schemaVersion
+commands:
+  - "gpreload"

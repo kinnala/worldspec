@@ -39,6 +39,8 @@ def handle(conn):
         if kind == 3:
             send(conn, rid if body == password else -1, 2, "")
             continue
+        if body == "gpreload":  # record what the plugin would read back
+            body += " " + ("sees creative" if "creative: Creative" in gp.read_text() else "lost creative")
         record.write(body + "\n")
         record.flush()
         if body.startswith("mv create "):
@@ -65,6 +67,9 @@ srv.bind(("127.0.0.1", port))
 srv.listen()
 threading.Thread(target=stdin_reader, daemon=True).start()
 print("Starting minecraft server version fake", flush=True)
+gp = Path("plugins/GriefPreventionData/config.yml")
+if gp.exists():  # like GriefPrevention: rewrite its config on enable with only the loaded worlds
+    gp.write_text("GriefPrevention:\n  Claims:\n    Mode:\n      hub: Disabled\n")
 print('Done (1.234s)! For help, type "help"', flush=True)
 while True:
     c, _ = srv.accept()

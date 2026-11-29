@@ -10,7 +10,7 @@ jvm:
   memory: 4G
 defaultWorld: hub
 groups: [hub, pvp, smp, creative]
-plugins: [luckperms]   # EssentialsX is in the catalog but does not run on 26.3 yet
+plugins: [luckperms, essentialsx, viabackwards]   # viabackwards brings viaversion
 serverProperties:
   motd: "ironcopper v2"
   max-players: 16
@@ -20,5 +20,9 @@ serverProperties:
 files:
   - from: config/luckperms.yml
     to: plugins/LuckPerms/config.yml
+  - from: config/commands.yml        # /hub for everyone
+    to: commands.yml
+  - from: config/permissions.yml
+    to: permissions.yml
 commands:
   - "say worldspec: startup commands finished"

@@ -1,0 +1,38 @@
+# FancyNpcs' own NPC store: the hub's teleport NPCs, facing a player who spawns at (0.5, 65, 0.5).
+# A file, not `npc create` commands: FancyNpcs loads this file 5 seconds after start and drops
+# every NPC it already had, so NPCs created by startup commands disappear.
+# Ids are arbitrary but fixed; the all-zero creator is what console-created NPCs get.
+npcs:
+  00000000-0000-4000-8000-000000000001:
+    name: to_creative
+    creator: 00000000-0000-0000-0000-000000000000
+    displayName: <gold>Creative
+    type: PLAYER
+    location: { world: hub, x: -2.5, y: 65.0, z: -2.5, yaw: 0.0, pitch: 0.0 }
+    spawnEntity: true              # read as false when missing
+    turnToPlayer: true
+    actions:
+      ANY_CLICK:
+        "1": { action: console_command, value: "mv tp {player} creative" }   # {player}: the clicking player
+  00000000-0000-4000-8000-000000000002:
+    name: to_smp
+    creator: 00000000-0000-0000-0000-000000000000
+    displayName: <green>SMP
+    type: PLAYER
+    location: { world: hub, x: 0.5, y: 65.0, z: -2.5, yaw: 0.0, pitch: 0.0 }
+    spawnEntity: true
+    turnToPlayer: true
+    actions:
+      ANY_CLICK:
+        "1": { action: console_command, value: "mv tp {player} smp" }
+  00000000-0000-4000-8000-000000000003:
+    name: to_pvp
+    creator: 00000000-0000-0000-0000-000000000000
+    displayName: <red>PvP
+    type: PLAYER
+    location: { world: hub, x: 3.5, y: 65.0, z: -2.5, yaw: 0.0, pitch: 0.0 }
+    spawnEntity: true
+    turnToPlayer: true
+    actions:
+      ANY_CLICK:
+        "1": { action: console_command, value: "mv tp {player} pvp_lobby" }

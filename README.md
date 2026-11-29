@@ -137,7 +137,10 @@ Things learned on 26.x that the builder now handles:
 | `allow-nether` moved to `config/paper-global.yml` (`misc.enable-nether`) | set to false by default; Multiverse owns all dimensions |
 | The End environment is `the_end` in Multiverse 5 commands | mapped from `environment: end` |
 | A pre-26.1 world cannot be used as a template directly | the build tells you to upgrade it first |
-| EssentialsX 2.21 and 2.22 refuse to run on 26.3 | the example keeps it in the catalog; pick a version that supports your server |
+| EssentialsX 2.21 and 2.22.0 refuse to run on 26.3 | the example pins a 2.22.1 dev build (`source: url`) until 2.22.1 is released |
+| GriefPrevention reads its world modes before Multiverse loads the worlds, then rewrites its config | `recopy: true` on the file puts it back after startup; the example runs `gpreload` |
+| FancyNpcs loads `npcs.yml` 5 seconds after start and drops the NPCs it had, so `npc create` startup commands are undone | ship the NPCs as `plugins/FancyNpcs/npcs.yml` (as the example's hub does) |
+| GriefPrevention keeps its data format version in `_schemaVersion`, outside its data folders; without it every start "converts" `PlayerData/` and renames each player's file to a made-up UUID | the example ships `_schemaVersion` (3) as a config file |
 | LuckPerms without a database keeps permissions in a file in its plugin folder | use a database (as the example does), or they are lost on restart |
 
 Multiverse command syntax is generated from templates (`commandTemplates:` in the server

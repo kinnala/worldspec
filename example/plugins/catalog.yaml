@@ -44,8 +44,33 @@ luckperms:
                                  # without one, permissions sit in luckperms-h2-v2.mv.db and are lost
   keep: [libs/]                  # not player state: a download cache, so it isn't refetched every start
 
-essentialsx:
+fancynpcs:                       # FancyNpcs from the FancyPlugins suite (FancyInnovations); data folder plugins/FancyNpcs
   source: modrinth
-  project: essentialsx
-  version: "2.22.0"            # 2.21.x does not run on Minecraft 26.x
+  project: fancynpcs
+  version: "2.12.1+383"          # beta channel; supports Paper 26.3
+                                 # no keep: NPCs are authored by startup commands and recreated on every start
+
+essentialsx:
+  source: url                    # 2.22.0 (latest release) stops at 26.1; 26.3 support is only in dev builds so far
+  url: "https://ci.ender.zone/job/EssentialsX/1833/artifact/jars/EssentialsX-2.22.1-dev+28-f8724e2.jar"
+  sha256: 5b8a1feb7c40a45d81e516bd077a7272d833c76cf829098743211999abd95929
+  version: "2.22.1-dev+28-f8724e2"   # switch back to source: modrinth once 2.22.1 is released
   keep: [userdata/]              # homes, balances
+
+griefprevention:
+  source: modrinth
+  project: griefprevention
+  version: "16.18.8"
+  folder: GriefPreventionData    # its data folder is not named after the plugin
+  keep: [ClaimData/, PlayerData/]  # claims, and each player's claim blocks
+
+viaversion:                      # lets newer clients join
+  source: modrinth
+  project: viaversion
+  version: "5.12.3"
+
+viabackwards:                    # lets older clients join (e.g. bots that speak 26.1, as in the e2e test)
+  source: modrinth
+  project: viabackwards
+  version: "5.12.3"
+  requires: [viaversion]

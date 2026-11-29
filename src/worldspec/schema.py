@@ -19,6 +19,11 @@ FILES = {
             "from": {"type": "string"},
             "to": {"type": "string", "pattern": r"^(?!/)(?!.*\.\.).+"},
             "merge": {"enum": ["replace", "yaml", "json"]},
+            "recopy": {
+                "description": "Copy the file into place again once the server has started, right before the "
+                               "startup commands: for plugins that rewrite their config on enable",
+                "type": "boolean",
+            },
         },
     },
 }

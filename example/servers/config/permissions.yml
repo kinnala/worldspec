@@ -1,0 +1,8 @@
+# Bukkit permissions.yml: permissions every player has by default, without LuckPerms entries.
+# Multiverse 5 checks multiverse.teleport.self.w.<world> for `mv tp <world>` (finer teleport
+# permissions are on by default); without it /hub answers "no permission".
+worldspec.hub:
+  description: Use /hub to go back to the hub
+  default: true
+  children:
+    multiverse.teleport.self.w.hub: true

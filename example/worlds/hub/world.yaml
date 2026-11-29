@@ -24,3 +24,5 @@ gamerules:                     # Minecraft 26.x names (renamed from doDaylightCy
 files:
   - from: config/regions.yml
     to: plugins/WorldGuard/worlds/hub/regions.yml
+  - from: config/npcs.yml                    # teleport NPCs to creative, smp and pvp_lobby
+    to: plugins/FancyNpcs/npcs.yml

@@ -11,10 +11,10 @@ def load(root):
 
 def test_example_resolves(example):
     p = load(example)
-    assert [g.name for g in p.groups] == ["hub", "pvp", "smp"]  # required group first
-    assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "pvp_arena", "smp", "smp_nether", "smp_end"]
-    assert set(p.plugins) == {"luckperms", "multiverse-core", "multiverse-inventories",
-                              "multiverse-netherportals", "voidgen", "worldedit", "worldguard"}
+    assert [g.name for g in p.groups] == ["hub", "pvp", "smp", "creative"]  # required group first
+    assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "ffa_arena", "smp", "smp_nether", "smp_end", "creative"]
+    assert set(p.plugins) == {"fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
+                              "multiverse-netherportals", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard"}
     assert p.plugins["worldedit"] == ["requires/worldguard"]
     assert p.plugins["voidgen"] == ["world/hub", "world/pvp_lobby"]
     assert p.bake_plugins == ["voidgen", "worldedit"]
@@ -33,7 +33,7 @@ def test_world_in_two_groups(example):
 
 
 def test_unknown_plugin_and_generator(example):
-    edit_yaml(example / "worlds" / "pvp_arena" / "world.yaml", lambda d: d.update(plugins=["nope"]))
+    edit_yaml(example / "worlds" / "ffa_arena" / "world.yaml", lambda d: d.update(plugins=["nope"]))
     edit_yaml(example / "worlds" / "smp" / "world.yaml", lambda d: d.update(generator="Terra:OVERWORLD"))
     with pytest.raises(SpecError) as e:
         load(example)

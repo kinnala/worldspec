@@ -66,9 +66,11 @@ def _link(link: Path, target: Path):
     link.symlink_to(target, target_is_directory=target.is_dir())
 
 
-def _copy_files(src_root: Path, dst_root: Path, env):
+def _copy_files(src_root: Path, dst_root: Path, env, only=None):
+    """Copy config files, filling in ${env:NAME}. `only`: relative paths to copy (default: all)."""
     missing = set()
-    for src in sorted(src_root.rglob("*")):
+    sources = sorted(src_root.rglob("*")) if only is None else [src_root / rel for rel in only]
+    for src in sources:
         if not src.is_file():
             continue
         dst = dst_root / src.relative_to(src_root)
@@ -358,6 +360,9 @@ def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
     signal.signal(signal.SIGINT, stop)
 
     def after_start():
+        if plan.get("recopy"):  # plugins that rewrote these files on enable reload them from a command
+            _copy_files(spec / "files", server, env, only=plan["recopy"])
+            log(f"copied again: {', '.join(plan['recopy'])}")
         state["failed"] = run_commands(cmds, password, plan, relocate) if cmds else 0
         if state["failed"] and plan.get("onError", "fail") == "fail":
             log(f"{state['failed']} startup command(s) failed; stopping (onError: fail)")

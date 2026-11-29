@@ -1,0 +1,5 @@
+# Bukkit command aliases (server root commands.yml). An alias runs as the player who typed it,
+# with that player's permissions.
+aliases:
+  hub:
+    - "mv tp hub"     # back to the hub's spawn; everyone may, see permissions.yml

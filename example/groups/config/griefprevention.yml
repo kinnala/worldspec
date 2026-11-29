@@ -1,0 +1,12 @@
+# GriefPrevention claims only in the creative world. A world missing from this list falls back
+# to GriefPrevention's own guess (Survival for any normal world), so every world is listed.
+GriefPrevention:
+  Claims:
+    Mode:
+      creative: Creative
+      hub: Disabled
+      pvp_lobby: Disabled
+      ffa_arena: Disabled
+      smp: Disabled
+      smp_nether: Disabled
+      smp_end: Disabled
