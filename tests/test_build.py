@@ -92,6 +92,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert (out / "files/plugins/WorldGuard/worlds/hub/regions.yml").exists()
 
     assert plan["recopy"] == ["plugins/GriefPreventionData/config.yml"]
+    assert (out / "files/plugins/GriefPreventionData/_schemaVersion").read_text().strip() == "3"
     gp = yaml.safe_load((out / "files/plugins/GriefPreventionData/config.yml").read_text())
     assert gp["GriefPrevention"]["Claims"]["Mode"]["creative"] == "Creative"
     assert plan["plugins"]["griefprevention"]["folder"] == "GriefPreventionData"  # catalog folder: wins
