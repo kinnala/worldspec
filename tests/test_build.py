@@ -27,7 +27,7 @@ def do_build(example, http, tmp_path, **kw):
 def test_lock_resolves_and_reuses(example, http):
     lock = do_lock(example, http)
     assert set(lock["plugins"]) == {"fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
-                                    "multiverse-netherportals", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard"}
+                                    "multiverse-netherportals", "packetevents", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard", "zonepractice"}
     mv = lock["plugins"]["multiverse-core"]
     assert mv["url"] == "https://cdn.test/multiverse-core.jar"  # paper loader chosen over fabric
     assert "main:implied" in mv["neededBy"]
@@ -69,7 +69,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert (out / "server.jar").read_bytes() == b"fake paper server"
     assert sorted(p.name for p in (out / "plugins").iterdir()) == sorted(
         ["fancynpcs.jar", "griefprevention.jar", "luckperms.jar", "EssentialsX-2.22.1-dev+28-f8724e2.jar", "multiverse-core.jar", "multiverse-inventories.jar",
-         "multiverse-netherportals.jar", "viabackwards.jar", "viaversion.jar", "voidgen.jar", "worldedit.jar", "worldguard.jar"])
+         "multiverse-netherportals.jar", "packetevents.jar", "viabackwards.jar", "viaversion.jar", "voidgen.jar", "worldedit.jar", "worldguard.jar", "zonepractice-pro.jar"])
 
     # baked worlds ship as folders, stripped of uid.dat; vanilla worlds are generated at start
     assert (out / "worlds/hub/pasted.txt").read_text() == "spawn_platform.schem@-4,64,-4\n"

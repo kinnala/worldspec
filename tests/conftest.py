@@ -18,6 +18,8 @@ PLUGIN_NAMES = {
     "griefprevention": "GriefPrevention",
     "viaversion": "ViaVersion",
     "viabackwards": "ViaBackwards",
+    "packetevents": "packetevents",
+    "zonepractice": "ZonePracticePro",
     "fancynpcs": "FancyNpcs",
     "luckperms": "LuckPerms",
     "worldguard": "WorldGuard",

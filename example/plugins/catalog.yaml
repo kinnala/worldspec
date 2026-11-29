@@ -74,3 +74,15 @@ viabackwards:                    # lets older clients join (e.g. bots that speak
   project: viabackwards
   version: "5.12.3"
   requires: [viaversion]
+
+packetevents:                    # packet library; ZonePractice Pro needs it
+  source: modrinth
+  project: packetevents
+  version: "2.14.0+spigot"
+
+zonepractice:                    # PvP practice: duels, ranked, FFA, kits ("ladders"), arenas
+  source: modrinth
+  project: zonepractice-pro
+  version: "8.2.0"
+  requires: [packetevents]
+  keep: [profiles/]              # player profiles (stats, kit layouts, cosmetics)

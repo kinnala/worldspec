@@ -3,5 +3,6 @@ kind: Group
 name: pvp
 worlds: [pvp_lobby, ffa_arena]
 requires: [hub]
+plugins: [zonepractice]   # trial: see what it needs to fit worldspec
 inventories:
   share: [all]        # PvP kits stay separate from SMP items
