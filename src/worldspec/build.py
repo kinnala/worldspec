@@ -194,6 +194,7 @@ def build(server_file, out, *, root=None, offline=False, baker_jar=None, accept_
         "worlds": worlds_plan,
         "plugins": plugins_info,
         "commands": commands.generate(project, folders),
+        "recopy": configmerge.recopy_targets(frags),
         "relocate": {k: commands.templates_for(server)[k] for k in ("unload", "load")},
         "onError": server.data.get("onError", "fail"),
         "failPatterns": FAIL_PATTERNS,

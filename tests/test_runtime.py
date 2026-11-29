@@ -94,6 +94,8 @@ def test_run_end_to_end(built, tmp_path, env, capsys):
     assert (dims / "smp").is_symlink() and (dims / "smp").resolve() == (data / "worlds/smp").resolve()
     assert json.loads((data / "worlds/smp/.worldspec.json").read_text())["specHash"]
     assert first.index("mv create smp normal -s worldspec -t normal") + 2 == first.index("mv load smp")
+    assert "gpreload sees creative" in first  # recopy: the config rewritten on enable was put back
+    assert "copied again: plugins/GriefPreventionData/config.yml" in out
 
     # Player state survives; everything else is rebuilt
     (server / "worlds/hub/players/abc.dat").write_text("inventory")

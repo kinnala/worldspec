@@ -138,6 +138,7 @@ Things learned on 26.x that the builder now handles:
 | The End environment is `the_end` in Multiverse 5 commands | mapped from `environment: end` |
 | A pre-26.1 world cannot be used as a template directly | the build tells you to upgrade it first |
 | EssentialsX 2.21 and 2.22.0 refuse to run on 26.3 | the example pins a 2.22.1 dev build (`source: url`) until 2.22.1 is released |
+| GriefPrevention reads its world modes before Multiverse loads the worlds, then rewrites its config | `recopy: true` on the file puts it back after startup; the example runs `gpreload` |
 | LuckPerms without a database keeps permissions in a file in its plugin folder | use a database (as the example does), or they are lost on restart |
 
 Multiverse command syntax is generated from templates (`commandTemplates:` in the server

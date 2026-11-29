@@ -56,3 +56,10 @@ essentialsx:
   sha256: 5b8a1feb7c40a45d81e516bd077a7272d833c76cf829098743211999abd95929
   version: "2.22.1-dev+28-f8724e2"   # switch back to source: modrinth once 2.22.1 is released
   keep: [userdata/]              # homes, balances
+
+griefprevention:
+  source: modrinth
+  project: griefprevention
+  version: "16.18.8"
+  folder: GriefPreventionData    # its data folder is not named after the plugin
+  keep: [ClaimData/, PlayerData/]  # claims, and each player's claim blocks

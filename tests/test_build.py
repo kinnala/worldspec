@@ -26,7 +26,7 @@ def do_build(example, http, tmp_path, **kw):
 
 def test_lock_resolves_and_reuses(example, http):
     lock = do_lock(example, http)
-    assert set(lock["plugins"]) == {"fancynpcs", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
+    assert set(lock["plugins"]) == {"fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
                                     "multiverse-netherportals", "voidgen", "worldedit", "worldguard"}
     mv = lock["plugins"]["multiverse-core"]
     assert mv["url"] == "https://cdn.test/multiverse-core.jar"  # paper loader chosen over fabric
@@ -68,7 +68,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
 
     assert (out / "server.jar").read_bytes() == b"fake paper server"
     assert sorted(p.name for p in (out / "plugins").iterdir()) == sorted(
-        ["fancynpcs.jar", "luckperms.jar", "EssentialsX-2.22.1-dev+28-f8724e2.jar", "multiverse-core.jar", "multiverse-inventories.jar",
+        ["fancynpcs.jar", "griefprevention.jar", "luckperms.jar", "EssentialsX-2.22.1-dev+28-f8724e2.jar", "multiverse-core.jar", "multiverse-inventories.jar",
          "multiverse-netherportals.jar", "voidgen.jar", "worldedit.jar", "worldguard.jar"])
 
     # baked worlds ship as folders, stripped of uid.dat; vanilla worlds are generated at start
@@ -90,6 +90,12 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert groups["groups"]["smp"]["worlds"] == ["smp", "smp_nether", "smp_end"]
     assert "${env:DB_PASSWORD}" in (out / "files/plugins/LuckPerms/config.yml").read_text()
     assert (out / "files/plugins/WorldGuard/worlds/hub/regions.yml").exists()
+
+    assert plan["recopy"] == ["plugins/GriefPreventionData/config.yml"]
+    gp = yaml.safe_load((out / "files/plugins/GriefPreventionData/config.yml").read_text())
+    assert gp["GriefPrevention"]["Claims"]["Mode"]["creative"] == "Creative"
+    assert plan["plugins"]["griefprevention"]["folder"] == "GriefPreventionData"  # catalog folder: wins
+    assert ("gpreload", "always") in [(c["cmd"], c["when"]) for c in plan["commands"]]
 
     inv = plan["plugins"]["multiverse-inventories"]
     assert inv["folder"] == "Multiverse-Inventories"  # from plugin.yml

@@ -3,3 +3,13 @@ kind: Group
 name: creative
 worlds: [creative]
 requires: [hub]
+plugins: [griefprevention]
+files:
+  # GriefPrevention reads world modes when it starts, before Multiverse has loaded any world but
+  # the default one, and then rewrites this file with only those worlds. recopy puts the file
+  # back once the server is up; gpreload then applies it to every loaded world.
+  - from: config/griefprevention.yml
+    to: plugins/GriefPreventionData/config.yml
+    recopy: true
+commands:
+  - "gpreload"

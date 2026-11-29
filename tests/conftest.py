@@ -15,6 +15,7 @@ PLUGIN_NAMES = {
     "multiverse-inventories": "Multiverse-Inventories",
     "multiverse-netherportals": "Multiverse-NetherPortals",
     "essentialsx": "Essentials",
+    "griefprevention": "GriefPrevention",
     "fancynpcs": "FancyNpcs",
     "luckperms": "LuckPerms",
     "worldguard": "WorldGuard",
