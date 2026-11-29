@@ -92,6 +92,8 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert (out / "files/plugins/WorldGuard/worlds/hub/regions.yml").exists()
 
     assert plan["recopy"] == ["plugins/GriefPreventionData/config.yml"]
+    assert yaml.safe_load((out / "files/commands.yml").read_text())["aliases"]["hub"] == ["mv tp hub"]
+    assert (out / "files/permissions.yml").exists()
     assert (out / "files/plugins/GriefPreventionData/_schemaVersion").read_text().strip() == "3"
     gp = yaml.safe_load((out / "files/plugins/GriefPreventionData/config.yml").read_text())
     assert gp["GriefPrevention"]["Claims"]["Mode"]["creative"] == "Creative"

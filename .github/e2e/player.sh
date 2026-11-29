@@ -20,7 +20,7 @@ echo "player $name, uuid $uuid"
 
 # Runs the bot in the background and waits until it prints "bot: ready".
 start_bot() {
-  (cd "$BOT_DIR" && BOT_NAME=$name node bot.mjs "$1") > /tmp/bot.log 2>&1 &
+  (cd "$BOT_DIR" && BOT_NAME=$name BOT_INBOX=/tmp/bot-inbox node bot.mjs "$1") > /tmp/bot.log 2>&1 &
   bot_pid=$!
   for _ in $(seq 60); do
     grep -q 'bot: ready' /tmp/bot.log && return 0
@@ -65,15 +65,27 @@ verify)
   echo "--- offline lookups (before the player rejoins)"
   console balance $name | tee /tmp/bal-offline.txt
   console claimslist $name
+  rm -f /tmp/bot-inbox
   start_bot check
   echo "--- online"
   console balance $name | tee /tmp/bal.txt
+  echo "--- /hub: from creative back to the hub"
+  console mv tp $name creative
+  sleep 2
+  console whois $name | grep -i location | tee /tmp/where-before.txt
+  echo /hub > /tmp/bot-inbox
+  sleep 4
+  console whois $name | grep -i location | tee /tmp/where-after.txt
+  $compose logs --no-color --since 30s mc | grep -iE "hub|permission|$name issued" | tail -5
+  echo quit > /tmp/bot-inbox
   stop_bot || fail=1
   $compose logs --no-color mc > /tmp/server.log 2>&1
   grep -E 'blocks from play' /tmp/server.log | tail -2
   check "bot rejoined with its 3 diamonds" "grep -q 'bot: has 3 diamond' /tmp/bot.log"
   check "EssentialsX balance kept (123)" "grep -q '123' /tmp/bal.txt"
   check "GriefPrevention bonus claim blocks kept (500)" "grep -q '+ 500 bonus' /tmp/server.log"
+  check "bot was in creative before /hub" "grep -qw creative /tmp/where-before.txt"
+  check "/hub took the bot back to hub" "grep -qw hub /tmp/where-after.txt"
   if ! grep -q '123' /tmp/bal-offline.txt; then
     echo "note: EssentialsX could not find $name by name before it rejoined (usermap.bin is not kept)"
   fi

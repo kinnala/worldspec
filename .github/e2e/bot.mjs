@@ -1,12 +1,15 @@
 // A test player for the e2e run: joins the example server, reports what it has, and leaves.
 //   node bot.mjs give      join, wait until the console has given it 3 diamonds, leave
-//   node bot.mjs check     join, report its diamonds, stay 20 s for console checks, leave
+//   node bot.mjs check     join, report its diamonds, then type each line written to the inbox
+//                          file ($BOT_INBOX) as chat, e.g. "/hub"; leave on "quit"
 // It speaks 26.1 (the newest version mineflayer knows); the example's ViaVersion and
 // ViaBackwards translate. Prints "bot: ..." lines that player.sh waits for.
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import mineflayer from 'mineflayer'
 
 const mode = process.argv[2]
 const name = process.env.BOT_NAME || 'WorldspecBot'
+const inbox = process.env.BOT_INBOX || '/tmp/bot-inbox'
 const bot = mineflayer.createBot({
   host: '127.0.0.1', port: 25565, username: name, auth: 'offline', version: '26.1',
   physicsEnabled: false,
@@ -37,7 +40,14 @@ bot.once('spawn', async () => {
     while (diamonds() < 3) await sleep(500)
     say(`has ${diamonds()} diamond`)
   } else {
-    await sleep(20_000)
+    for (;;) {
+      await sleep(300)
+      if (!existsSync(inbox)) continue
+      const lines = readFileSync(inbox, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)
+      unlinkSync(inbox)
+      if (lines.includes('quit')) break
+      for (const line of lines) { say(`typing ${line}`); bot.chat(line) }
+    }
   }
   bot.quit()
 })
