@@ -9,10 +9,14 @@ const mode = process.argv[2]
 const name = process.env.BOT_NAME || 'WorldspecBot'
 const bot = mineflayer.createBot({
   host: '127.0.0.1', port: 25565, username: name, auth: 'offline', version: '26.1',
-  // Stand still: with physics on, the bot's simulated movement (through ViaBackwards) got it
-  // kicked for invalid_player_movement. It still confirms teleports and reports its position.
   physicsEnabled: false,
 })
+// Never send movement. Its movement packets reach 26.3 malformed through ViaBackwards
+// ("moved too quickly", then a kick for invalid_player_movement). A player that stands still
+// needs none; teleport confirmations and keep-alives are separate packets and still go out.
+const write = bot._client.write.bind(bot._client)
+const MOVEMENT = new Set(['position', 'position_look', 'look', 'flying'])
+bot._client.write = (packet, params) => (MOVEMENT.has(packet) ? undefined : write(packet, params))
 const say = (msg) => console.log(`bot: ${msg}`)
 const diamonds = () => bot.inventory.items()
   .filter((i) => i.name === 'diamond').reduce((n, i) => n + i.count, 0)
