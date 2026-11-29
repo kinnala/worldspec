@@ -47,9 +47,13 @@ play)
   console give $name minecraft:diamond 3     # vanilla inventory: players/ in the level folder
   console eco set $name 123                  # EssentialsX balance: Essentials/userdata/
   console adjustbonusclaimblocks $name 500   # GriefPrevention: GriefPreventionData/PlayerData/
+  console claimslist $name
   stop_bot || fail=1
   check "bot joined, got 3 diamonds and left" "grep -q 'bot: has 3 diamond' /tmp/bot.log && grep -q 'bot: left' /tmp/bot.log"
   sleep 3  # the server saves the player on quit
+  echo "--- GriefPrevention (its console replies go to the server log)"
+  $compose logs --no-color mc | grep -E '\[GriefPrevention\]|adjustbonusclaimblocks|claimslist' | tail -15
+  $compose exec -T mc sh -c 'ls -la /papermc/server/plugins/GriefPreventionData/ /papermc/server/plugins/GriefPreventionData/PlayerData/'
   ;;
 verify)
   echo "--- on the volume"
