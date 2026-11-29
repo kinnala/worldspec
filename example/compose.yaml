@@ -1,0 +1,28 @@
+services:
+  mc:
+    image: worldspec-example
+    ports: ["25565:25565"]
+    environment:
+      EULA: "true"
+      MEMORY: 4G
+      DB_HOST: db
+      DB_PASSWORD: change-me
+    volumes: ["mc-data:/data"]
+    stop_grace_period: 2m          # time for a clean world save
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: minecraft
+      MARIADB_USER: minecraft
+      MARIADB_PASSWORD: change-me
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: ["db-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+volumes:
+  mc-data:
+  db-data:

@@ -23,7 +23,7 @@ worldspec validate servers/main.yaml -v           # schema + reference checks, n
 worldspec lock                                    # resolve Paper + plugins -> plugins.lock
 worldspec plan servers/main.yaml --against build  # what changes vs. the last build
 worldspec build servers/main.yaml -o build \
-    --baker-jar baker/build/libs/worldspec-baker.jar --accept-eula --java /path/to/java25
+    --baker-jar baker/build/libs/worldspec-baker.jar --accept-eula --java /opt/homebrew/opt/openjdk/bin/java
 docker build -t my-server build/
 ```
 
