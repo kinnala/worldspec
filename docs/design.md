@@ -302,7 +302,7 @@ commands:
 onError: fail            # server manifest: fail | warn
 ```
 
-- **One list, run on every start** once all worlds are loaded. Creating an NPC every time is safe because the NPC store was wiped before the server started.
+- **One list, run on every start** once all worlds are loaded. Creating an NPC every time is safe because the NPC store was wiped before the server started. Check that the plugin has finished loading by then: FancyNpcs reads its NPC file 5 seconds after start and drops what it had, so its NPCs ship as a file instead.
 - **Fixed order:** Multiverse commands built from the spec (`mv import`, `mv create`, `mv modify`, `mv setspawn`, game rules), then group commands (portal links), then group, world and server commands in dependency order. Placeholders such as `{world}` and `{spawn.x}` are filled in by the builder.
 - **One rule:** a command may only create state the spec rebuilds. A command that writes into a kept path or a database (see Player state) would run again on every start and pile up duplicates. The builder cannot check this, so it is a review point. One-time setup, such as LuckPerms ranks, is done once from the console instead.
 

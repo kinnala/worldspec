@@ -18,5 +18,4 @@ gamerules:
   advance_time: false
   spawn_mobs: false
 commands:
-  # NPC commands run on every start, after the plugin folders were rebuilt (see worlds/hub).
   - "say {world} is ready"

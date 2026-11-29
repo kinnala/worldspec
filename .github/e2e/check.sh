@@ -36,8 +36,11 @@ for w in hub pvp_lobby ffa_arena smp smp_nether smp_end creative; do
   check "world $w loaded under that name" "grep -q '^$w: ' /tmp/gp-modes.txt"
 done
 for n in to_creative to_smp to_pvp; do
-  check "NPC $n exists" "grep -q '$n' /tmp/npc.txt"
+  check "NPC $n exists in hub" "grep -E '$n .* in hub' /tmp/npc.txt >/dev/null"
 done
+echo "--- npc info to_creative"; console npc info to_creative | tee /tmp/npc-info.txt
+check "NPC to_creative teleports to creative" "grep -q 'mv tp {player} creative' /tmp/npc-info.txt"
+check "FancyNpcs loaded every NPC" "! grep -E 'Could not (load npc|find action)' /tmp/server.log"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
   "! grep -v '^creative: ' /tmp/gp-modes.txt | grep -v ': Disabled$'"
