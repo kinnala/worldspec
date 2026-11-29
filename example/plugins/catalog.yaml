@@ -1,0 +1,51 @@
+# Every plugin any server may use, pinned once.
+# keep:  directories inside the plugin's data folder that hold player state (kept across restarts)
+# state: database  -> the plugin stores player state in a database; nothing is kept on disk
+# Confirm keep paths per plugin version: anything not kept is deleted on every start.
+
+multiverse-core:
+  source: modrinth
+  project: multiverse-core
+  version: "5.8.2"
+
+multiverse-netherportals:
+  source: modrinth
+  project: multiverse-netherportals
+  version: "5.1.0"
+
+multiverse-inventories:
+  source: modrinth
+  project: multiverse-inventories
+  version: "5.3.6"
+  keep: [players/, groups/, worlds/]   # inventories per player, per group and per world
+
+worldedit:
+  source: modrinth
+  project: worldedit
+  version: "7.4.6"
+
+worldguard:
+  source: modrinth
+  project: worldguard
+  version: "7.0.21"
+  requires: [worldedit]
+
+voidgen:
+  source: modrinth
+  project: voidgen
+  version: "2.3.9"
+  generators: [VoidGen]
+
+luckperms:
+  source: modrinth
+  project: luckperms
+  version: "v5.5.71-bukkit"
+  state: database                # its config points at a database (see files in the server manifest);
+                                 # without one, permissions sit in luckperms-h2-v2.mv.db and are lost
+  keep: [libs/]                  # not player state: a download cache, so it isn't refetched every start
+
+essentialsx:
+  source: modrinth
+  project: essentialsx
+  version: "2.22.0"            # 2.21.x does not run on Minecraft 26.x
+  keep: [userdata/]              # homes, balances

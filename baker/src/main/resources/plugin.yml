@@ -1,0 +1,6 @@
+name: WorldspecBaker
+version: ${version}
+main: dev.worldspec.baker.BakerPlugin
+api-version: '1.21'
+depend: [WorldEdit]
+description: Build-time helper for worldspec. Pastes schematics, then stops the server. Never install on a live server.

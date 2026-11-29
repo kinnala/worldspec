@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../schemas/server.schema.json
+apiVersion: worldspec/v1
+kind: Server
+name: main
+paper:
+  minecraft: "26.3"
+  build: 265             # `worldspec lock` lists recent stable builds if this one is wrong
+java: 25
+jvm:
+  memory: 4G
+defaultWorld: hub
+groups: [hub, pvp, smp]
+plugins: [luckperms]   # EssentialsX is in the catalog but does not run on 26.3 yet
+serverProperties:
+  motd: "worldspec example"
+  max-players: 50
+  difficulty: normal
+files:
+  - from: config/luckperms.yml
+    to: plugins/LuckPerms/config.yml
+commands:
+  - "say worldspec: startup commands finished"

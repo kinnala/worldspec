@@ -1,0 +1,8 @@
+apiVersion: worldspec/v1
+kind: World
+name: smp_nether
+environment: nether
+lifecycle: persistent
+map:
+  source: vanilla
+  seed: "worldspec"

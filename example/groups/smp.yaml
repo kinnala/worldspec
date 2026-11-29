@@ -1,0 +1,10 @@
+apiVersion: worldspec/v1
+kind: Group
+name: smp
+worlds: [smp, smp_nether, smp_end]
+requires: [hub]
+inventories:
+  share: [all]
+portals:
+  nether: { from: smp, to: smp_nether }
+  end:    { from: smp, to: smp_end }

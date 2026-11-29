@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../schemas/world.schema.json
+apiVersion: worldspec/v1
+kind: World
+name: hub
+lifecycle: rebuilt            # terrain is recreated every start; player data is always kept
+map:
+  source: generator
+  id: VoidGen
+builds:
+  - schematic: builds/spawn_platform.schem   # `at` = where the schematic's origin lands
+    at: { x: -4, y: 64, z: -4 }
+plugins: [worldguard]
+multiverse:
+  alias: "&aHub"
+  gamemode: adventure
+  difficulty: peaceful
+  pvp: false
+  adjust-spawn: false
+  spawn: { x: 0.5, y: 65, z: 0.5, yaw: 180, pitch: 0 }
+gamerules:                     # Minecraft 26.x names (renamed from doDaylightCycle etc.)
+  advance_time: false
+  advance_weather: false
+  spawn_mobs: false
+files:
+  - from: config/regions.yml
+    to: plugins/WorldGuard/worlds/hub/regions.yml

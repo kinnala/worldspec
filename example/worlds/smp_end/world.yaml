@@ -1,0 +1,8 @@
+apiVersion: worldspec/v1
+kind: World
+name: smp_end
+environment: end
+lifecycle: persistent
+map:
+  source: vanilla
+  seed: "worldspec"

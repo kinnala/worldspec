@@ -1,0 +1,7 @@
+# Merged into plugins/LuckPerms/config.yml. ${env:...} is filled in by the container at start.
+storage-method: MariaDB
+data:
+  address: ${env:DB_HOST}
+  database: minecraft
+  username: minecraft
+  password: ${env:DB_PASSWORD}

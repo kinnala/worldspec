@@ -1,0 +1,10 @@
+# WorldGuard regions for the hub: nobody builds or fights here.
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      build: deny
+      pvp: deny
+    owners: {}
+    members: {}

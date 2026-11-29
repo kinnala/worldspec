@@ -1,0 +1,23 @@
+apiVersion: worldspec/v1
+kind: World
+name: pvp_lobby
+map:
+  source: generator
+  id: VoidGen
+builds:
+  - schematic: builds/arena_portal.schem
+    at: { x: -4, y: 64, z: -4 }
+multiverse:
+  alias: "&cPvP Lobby"
+  gamemode: adventure
+  difficulty: peaceful
+  pvp: false
+  adjust-spawn: false
+  spawn: { x: 0.5, y: 65, z: 0.5 }
+gamerules:
+  advance_time: false
+  spawn_mobs: false
+commands:
+  # FancyNpcs or Citizens commands that create this lobby's NPCs go here; they run on every
+  # start, after the plugin folders were rebuilt, so they never pile up duplicates.
+  - "say {world} is ready"

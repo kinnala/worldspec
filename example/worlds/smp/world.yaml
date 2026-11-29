@@ -1,0 +1,12 @@
+apiVersion: worldspec/v1
+kind: World
+name: smp
+lifecycle: persistent          # player-built: created once, then kept on the volume
+map:
+  source: vanilla
+  type: normal
+  seed: "worldspec"
+multiverse:
+  alias: "&2Survival"
+  gamemode: survival
+  difficulty: normal
