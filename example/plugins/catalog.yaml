@@ -50,8 +50,9 @@ fancynpcs:                       # FancyNpcs from the FancyPlugins suite (FancyI
   version: "2.12.1+383"          # beta channel; supports Paper 26.3
                                  # no keep: NPCs are authored by startup commands and recreated on every start
 
-uxmessentials:
-  source: modrinth
-  project: uxmessentials
-  version: "0.10.1"              # alpha; Paper 26.2+
-  keep: [data/]                  # SQLite database (homes, balances, warps, vaults): plugins/uxmEssentials/data/
+essentialsx:
+  source: url                    # 2.22.0 (latest release) stops at 26.1; 26.3 support is only in dev builds so far
+  url: "https://ci.ender.zone/job/EssentialsX/1833/artifact/jars/EssentialsX-2.22.1-dev+28-f8724e2.jar"
+  sha256: 5b8a1feb7c40a45d81e516bd077a7272d833c76cf829098743211999abd95929
+  version: "2.22.1-dev+28-f8724e2"   # switch back to source: modrinth once 2.22.1 is released
+  keep: [userdata/]              # homes, balances

@@ -10,7 +10,7 @@ jvm:
   memory: 4G
 defaultWorld: hub
 groups: [hub, pvp, smp, creative]
-plugins: [luckperms, uxmessentials]
+plugins: [luckperms, essentialsx]
 serverProperties:
   motd: "ironcopper v2"
   max-players: 16
@@ -20,10 +20,5 @@ serverProperties:
 files:
   - from: config/luckperms.yml
     to: plugins/LuckPerms/config.yml
-  # uxmEssentials ships its own NPC and world managers; FancyNpcs and Multiverse own those here.
-  - from: config/uxmessentials-npc.conf
-    to: plugins/uxmEssentials/modules/npc/config.conf
-  - from: config/uxmessentials-worlds.conf
-    to: plugins/uxmEssentials/modules/worlds/config.conf
 commands:
   - "say worldspec: startup commands finished"

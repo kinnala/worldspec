@@ -13,7 +13,7 @@ def test_example_resolves(example):
     p = load(example)
     assert [g.name for g in p.groups] == ["hub", "pvp", "smp", "creative"]  # required group first
     assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "ffa_arena", "smp", "smp_nether", "smp_end", "creative"]
-    assert set(p.plugins) == {"fancynpcs", "luckperms", "uxmessentials", "multiverse-core", "multiverse-inventories",
+    assert set(p.plugins) == {"fancynpcs", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
                               "multiverse-netherportals", "voidgen", "worldedit", "worldguard"}
     assert p.plugins["worldedit"] == ["requires/worldguard"]
     assert p.plugins["voidgen"] == ["world/hub", "world/pvp_lobby"]
@@ -62,6 +62,6 @@ def test_schema_errors_are_reported_with_location(example):
 
 
 def test_keep_paths_must_be_directories(example):
-    edit_yaml(example / "plugins" / "catalog.yaml", lambda d: d["uxmessentials"].update(keep=["userdata.yml"]))
-    with pytest.raises(SpecError, match="uxmessentials/keep/0"):
+    edit_yaml(example / "plugins" / "catalog.yaml", lambda d: d["essentialsx"].update(keep=["userdata.yml"]))
+    with pytest.raises(SpecError, match="essentialsx/keep/0"):
         load(example)

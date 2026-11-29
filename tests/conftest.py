@@ -14,7 +14,7 @@ PLUGIN_NAMES = {
     "multiverse-core": "Multiverse-Core",
     "multiverse-inventories": "Multiverse-Inventories",
     "multiverse-netherportals": "Multiverse-NetherPortals",
-    "uxmessentials": "uxmEssentials",
+    "essentialsx": "Essentials",
     "fancynpcs": "FancyNpcs",
     "luckperms": "LuckPerms",
     "worldguard": "WorldGuard",
@@ -75,6 +75,10 @@ class FakeHttp:
 
     def download(self, url, dest):
         self.calls.append(url)
+        if url not in self.blobs:  # a `source: url` catalog entry
+            catalog = yaml.safe_load(Path(self.catalog_path).read_text())
+            pid = next(k for k, v in catalog.items() if v.get("url") == url)
+            self.blobs[url] = fake_jar(PLUGIN_NAMES.get(pid, pid))
         Path(dest).write_bytes(self.blobs[url])
 
 
@@ -82,6 +86,12 @@ class FakeHttp:
 def example(tmp_path):
     root = tmp_path / "repo"
     shutil.copytree(EXAMPLE, root)
+    # `source: url` entries pin a real jar's sha256; FakeHttp serves a fake jar, so pin that instead
+    def pin_fake_jars(catalog):
+        for pid, entry in catalog.items():
+            if entry.get("source") == "url":
+                entry["sha256"] = hashlib.sha256(fake_jar(PLUGIN_NAMES.get(pid, pid))).hexdigest()
+    edit_yaml(root / "plugins" / "catalog.yaml", pin_fake_jars)
     return root
 
 
