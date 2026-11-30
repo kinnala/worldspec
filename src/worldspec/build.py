@@ -145,38 +145,15 @@ def build(server_file, out, *, root=None, offline=False, baker_jar=None, accept_
     shutil.rmtree(staging, ignore_errors=True)
 
     # Config files
-    frags = configmerge.collect(project)
-    defaults = {"bukkit.yml": {"settings": {"world-container": "worlds", "allow-end": False}}}
-    if server.layout == "dimensions":  # 26.x moved the Nether switch out of server.properties
-        defaults["config/paper-global.yml"] = {"misc": {"enable-nether": False}}
-    dw = project.world(server.default_world)
-    if dw.generator:
-        defaults["bukkit.yml"]["worlds"] = {dw.name: {"generator": dw.generator}}
-    inv = commands.inventories_fragment(project)
-    if inv:
-        folder = plugins_info.get("multiverse-inventories", {}).get("folder", "Multiverse-Inventories")
-        frags.append(configmerge.Fragment(f"plugins/{folder}/groups.yml", "yaml", "generated: inventories",
-                                          data=inv))
-    merged = configmerge.merge_all(frags, defaults)
-    bukkit = yaml.safe_load(merged["bukkit.yml"]) or {}
-    if (bukkit.get("settings") or {}).get("world-container") != "worlds":
-        raise SpecError("bukkit.yml: settings.world-container must be 'worlds'")
-    for target, content in merged.items():
+    inv_folder = plugins_info.get("multiverse-inventories", {}).get("folder", "Multiverse-Inventories")
+    for target, content in config_files(project, inv_folder).items():
         dst = out / "files" / target
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(content)
+    dw = project.world(server.default_world)
 
     # server.properties
-    props = {"allow-nether": "false", "online-mode": "true"}
-    props.update({k: _prop(v) for k, v in (server.data.get("serverProperties") or {}).items()})
-    props["level-name"] = dw.name  # relative to bukkit.yml world-container (worlds/)
-    if dw.map["source"] in ("vanilla", "generator") and dw.seed is not None:
-        props["level-seed"] = str(dw.seed)
-    if dw.map["source"] == "vanilla" and dw.map.get("type"):
-        props["level-type"] = LEVEL_TYPES[dw.map["type"]]
-    for k in ("enable-rcon", "rcon.port", "rcon.password"):
-        props.pop(k, None)  # set by the runtime with a fresh password each start
-    (out / "server.properties").write_text("".join(f"{k}={v}\n" for k, v in sorted(props.items())))
+    (out / "server.properties").write_text(server_properties(project))
 
     # Plan
     plan = {
@@ -194,7 +171,7 @@ def build(server_file, out, *, root=None, offline=False, baker_jar=None, accept_
         "worlds": worlds_plan,
         "plugins": plugins_info,
         "commands": commands.generate(project, folders),
-        "recopy": configmerge.recopy_targets(frags),
+        "recopy": configmerge.recopy_targets(configmerge.collect(project)),
         "relocate": {k: commands.templates_for(server)[k] for k in ("unload", "load")},
         "onError": server.data.get("onError", "fail"),
         "failPatterns": FAIL_PATTERNS,
@@ -209,6 +186,47 @@ def build(server_file, out, *, root=None, offline=False, baker_jar=None, accept_
     log(f"built {out} ({len(project.worlds)} worlds, {len(plugins_info)} plugins, "
         f"{len(plan['commands'])} startup commands)")
     return plan
+
+
+def config_files(project, inv_folder="Multiverse-Inventories") -> dict:
+    """The merged config files a build ships, as {path in the server folder: bytes}."""
+    server = project.server
+    frags = configmerge.collect(project)
+    defaults = {"bukkit.yml": {"settings": {"world-container": "worlds", "allow-end": False}}}
+    if server.layout == "dimensions":  # 26.x moved the Nether switch out of server.properties
+        defaults["config/paper-global.yml"] = {"misc": {"enable-nether": False}}
+    dw = project.world(server.default_world)
+    if dw.generator:
+        defaults["bukkit.yml"]["worlds"] = {dw.name: {"generator": dw.generator}}
+    inv = commands.inventories_fragment(project)
+    if inv:
+        frags.append(configmerge.Fragment(f"plugins/{inv_folder}/groups.yml", "yaml", "generated: inventories",
+                                          data=inv))
+    merged = configmerge.merge_all(frags, defaults)
+    bukkit = yaml.safe_load(merged["bukkit.yml"]) or {}
+    if (bukkit.get("settings") or {}).get("world-container") != "worlds":
+        raise SpecError("bukkit.yml: settings.world-container must be 'worlds'")
+    return merged
+
+
+def server_properties(project) -> str:
+    server = project.server
+    dw = project.world(server.default_world)
+    props = {"allow-nether": "false", "online-mode": "true"}
+    props.update({k: _prop(v) for k, v in (server.data.get("serverProperties") or {}).items()})
+    props["level-name"] = dw.name  # relative to bukkit.yml world-container (worlds/)
+    if dw.map["source"] in ("vanilla", "generator") and dw.seed is not None:
+        props["level-seed"] = str(dw.seed)
+    if dw.map["source"] == "vanilla" and dw.map.get("type"):
+        props["level-type"] = LEVEL_TYPES[dw.map["type"]]
+    for k in ("enable-rcon", "rcon.port", "rcon.password"):
+        props.pop(k, None)  # set by the runtime with a fresh password each start
+    return "".join(f"{k}={v}\n" for k, v in sorted(props.items()))
+
+
+def ships_folder(world) -> bool:
+    """Whether a build ships a prepared folder for the world (else Minecraft generates it)."""
+    return world.map["source"] not in ("vanilla", "generator") or bool(world.builds)
 
 
 def _prop(v):

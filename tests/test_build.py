@@ -226,3 +226,29 @@ def test_plan_diff(example, http, tmp_path):
     text = "\n".join(lines)
     assert "! plugin 'worldguard' changed in the catalog" in text
     assert "! world smp: map/builds changed, but it is persistent" in text
+
+
+def test_plan_sees_config_files_and_commands(example, http, tmp_path):
+    do_lock(example, http)
+    plan = do_build(example, http, tmp_path)
+    out = tmp_path / "out"
+    # right after a build, plan reproduces its files and commands exactly
+    assert diff(example / "servers/main.yaml", out) == ["no changes"]
+    # and it agrees with the build on which worlds ship a folder (mv import vs mv create)
+    from worldspec.build import ships_folder
+    from worldspec.spec import load_project
+    project = load_project(example / "servers/main.yaml")
+    assert {w["name"]: w["folder"] is not None for w in plan["worlds"]} == \
+        {w.name: ships_folder(w) for w in project.worlds}
+
+    npcs = example / "worlds/pvp_lobby/config/npcs.yml"   # an edited config file
+    npcs.write_text(npcs.read_text().replace("<aqua>1v1 Diamond Pot", "<aqua>Ranked 1v1"))
+    (example / "servers/config/extra.yml").write_text("a: 1\n")   # a new one
+    edit_yaml(example / "servers/main.yaml", lambda d: (
+        d["files"].append({"from": "config/extra.yml", "to": "plugins/Extra/config.yml"}),
+        d["commands"].append("say hello")))
+    text = "\n".join(diff(example / "servers/main.yaml", out))
+    assert "~ file plugins/FancyNpcs/npcs.yml" in text
+    assert "+ file plugins/Extra/config.yml" in text
+    assert "~ startup commands: 1 added, 0 removed\n  + say hello" in text
+    assert "no changes" not in text
