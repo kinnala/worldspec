@@ -17,5 +17,8 @@ multiverse:
 gamerules:
   advance_time: false
   spawn_mobs: false
+files:
+  - from: config/npcs.yml          # NPC that joins the 1v1_diamondpot queue
+    to: plugins/FancyNpcs/npcs.yml
 commands:
   - "say {world} is ready"

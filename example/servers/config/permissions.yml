@@ -6,3 +6,11 @@ worldspec.hub:
   default: true
   children:
     multiverse.teleport.self.w.hub: true
+
+# Duels: everyone may join queues (/queue, and the queue NPC in pvp_lobby). Challenging a
+# player with /duel is allowed by default already.
+worldspec.duels:
+  description: Join Duels queues
+  default: true
+  children:
+    duels.queue: true

@@ -45,6 +45,10 @@ for pair in to_creative:creative to_smp:smp to_pvp:pvp_lobby; do
 done
 echo "--- actions of to_creative"; cat /tmp/npc-to_creative.txt
 check "FancyNpcs loaded every NPC" "! grep -E 'Could not (load npc|find action)' /tmp/server.log"
+echo "--- duels list"; console duels list | tee /tmp/duels-list.txt
+check "Duels loaded arena arena1 and kit diamondpot" "grep -q arena1 /tmp/duels-list.txt && grep -q diamondpot /tmp/duels-list.txt"
+console npc list > /tmp/npc-all.txt
+check "NPC queue_1v1_diamondpot exists in pvp_lobby" "grep -E 'queue_1v1_diamondpot .* in pvp_lobby' /tmp/npc-all.txt >/dev/null"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
   "! grep -v '^creative: ' /tmp/gp-modes.txt | grep -v ': Disabled$'"

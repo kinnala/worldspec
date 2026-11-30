@@ -1,6 +1,7 @@
 // A test player for the e2e run: joins the example server, reports what it has, and leaves.
 //   node bot.mjs give      join, wait until the console has given it 3 diamonds, leave
 //   node bot.mjs check     join, report its diamonds, then type each line written to the inbox
+//                          file; "click-npc" left-clicks the nearest other player entity (an NPC)
 //                          file ($BOT_INBOX) as chat, e.g. "/hub"; leave on "quit"
 // It speaks 26.1 (the newest version mineflayer knows); the example's ViaVersion and
 // ViaBackwards translate. Prints "bot: ..." lines that player.sh waits for.
@@ -29,6 +30,7 @@ setTimeout(() => { say('timed out'); process.exit(1) }, 120_000)
 bot.on('kicked', (reason) => { say(`kicked: ${JSON.stringify(reason)}`); process.exit(1) })
 bot.on('error', (err) => { say(`error: ${err.message}`); process.exit(1) })
 bot.on('end', () => { say('left'); process.exit(0) })
+bot.on('messagestr', (msg) => { if (msg.trim()) say(`chat: ${msg.trim()}`) })
 
 bot.once('spawn', async () => {
   await sleep(2000) // let the inventory and position settle
@@ -46,7 +48,17 @@ bot.once('spawn', async () => {
       const lines = readFileSync(inbox, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)
       unlinkSync(inbox)
       if (lines.includes('quit')) break
-      for (const line of lines) { say(`typing ${line}`); bot.chat(line) }
+      for (const line of lines) {
+        if (line === 'click-npc') {
+          const npc = bot.nearestEntity((e) => e.type === 'player' && e !== bot.entity)
+          if (!npc) { say('no NPC in sight'); continue }
+          const p = npc.position
+          say(`clicking NPC at ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`)
+          bot.attack(npc) // a left click; the NPC's action is on ANY_CLICK
+        } else {
+          say(`typing ${line}`); bot.chat(line)
+        }
+      }
     }
   }
   bot.quit()

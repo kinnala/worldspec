@@ -1,0 +1,15 @@
+# FancyNpcs NPCs in the PvP lobby, merged with the hub's (worlds/hub/config/npcs.yml) into
+# plugins/FancyNpcs/npcs.yml. Players spawn at (0.5, 65, 0.5) facing south (+z).
+npcs:
+  00000000-0000-4000-8000-000000000101:
+    name: queue_1v1_diamondpot
+    creator: 00000000-0000-0000-0000-000000000000
+    displayName: <aqua>1v1 Diamond Pot
+    type: PLAYER
+    location: { world: pvp_lobby, x: 0.5, y: 65.0, z: 3.5, yaw: 180.0, pitch: 0.0 }
+    spawnEntity: true              # read as false when missing
+    turnToPlayer: true
+    actions:
+      ANY_CLICK:
+        # typed by the clicking player (queues are player-only); needs duels.queue (permissions.yml)
+        "1": { action: player_command, value: "queue join 1v1_diamondpot" }

@@ -7,13 +7,20 @@ plugins: [duels]   # trial
 files:
   - from: config/duels.yml
     to: plugins/Duels/config.yml
+  # Duels' own data files, set up in game and copied out of the server (see the README).
+  # `replace`: copied as they are (arenas.json and queues.json are lists, which cannot merge,
+  # and the kits' item data stays exactly as Duels wrote it)
   - from: config/duels/arenas.json
     to: plugins/Duels/arenas.json
+    merge: replace
   - from: config/duels/kits.json
     to: plugins/Duels/kits.json
+    merge: replace
   - from: config/duels/queues.json
     to: plugins/Duels/queues.json
+    merge: replace
   - from: config/duels/lobby.json
     to: plugins/Duels/lobby.json
+    merge: replace
 inventories:
   share: [all]        # PvP kits stay separate from SMP items

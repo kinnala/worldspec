@@ -111,7 +111,17 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     cmds = [(c["cmd"], c["when"]) for c in plan["commands"]]
     assert ("mv import pvp_lobby normal -g VoidGen", "always") in cmds
     assert ("mv create ffa_arena normal -s 1 -t flat", "always") in cmds
-    assert ("mv create pvp_arena normal -s 1 -t flat", "always") in cmds
+    assert ("mv import pvp_arena normal", "always") in cmds  # has a build: baked and shipped
+    npcs = yaml.safe_load((out / "files/plugins/FancyNpcs/npcs.yml").read_text())["npcs"]
+    assert {n["name"]: n["location"]["world"] for n in npcs.values()} == {
+        "to_creative": "hub", "to_smp": "hub", "to_pvp": "hub", "queue_1v1_diamondpot": "pvp_lobby"}
+    queue_npc = next(n for n in npcs.values() if n["name"] == "queue_1v1_diamondpot")
+    assert queue_npc["actions"]["ANY_CLICK"]["1"] == {"action": "player_command", "value": "queue join 1v1_diamondpot"}
+    perms = yaml.safe_load((out / "files/permissions.yml").read_text())
+    assert perms["worldspec.duels"]["children"] == {"duels.queue": True}
+    for f in ("arenas", "kits", "queues", "lobby"):  # Duels data copied byte for byte (merge: replace)
+        assert (out / f"files/plugins/Duels/{f}.json").read_bytes() == \
+            (example / f"groups/config/duels/{f}.json").read_bytes()
     assert ("mv import smp normal", "if-present:smp") in cmds
     assert ("mv create smp_nether nether -s worldspec", "if-missing:smp_nether") in cmds
     assert ("mv create smp_end the_end -s worldspec", "if-missing:smp_end") in cmds
