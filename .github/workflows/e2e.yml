@@ -85,6 +85,10 @@ jobs:
       - name: Audit (plugin files that would be lost on the next restart)
         run: docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py audit
 
+      - name: Console command right after up -d (diagnostic)
+        if: always()
+        run: .github/e2e/console-repro.sh
+
       - name: Collect logs and config
         if: always()
         run: |
