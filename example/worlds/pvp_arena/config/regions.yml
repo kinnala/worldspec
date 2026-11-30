@@ -1,14 +1,14 @@
-# WorldGuard regions for the duel arena: players fight, but the arena cannot change.
-# Nothing can be placed or broken (cobwebs and water buckets do nothing here); operators
-# bypass this, so the arena can still be edited in game. The world is also rebuilt from
-# builds/pvp_arena.schem on every start.
+# WorldGuard regions for the duel arena: players fight and may place and break blocks
+# (cobwebs, water); the arena's own blocks are protected by blacklist.txt, and Duels clears
+# what players placed after each match (see servers/config/commands.yml). The world is also
+# rebuilt from builds/pvp_arena.schem on every start.
 regions:
   __global__:
     type: global
     priority: 0
     flags:
-      block-break: deny
-      block-place: deny
+      block-break: allow
+      block-place: allow
       pvp: allow
       tnt: deny
       creeper-explosion: deny

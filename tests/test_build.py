@@ -123,7 +123,11 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     assert names.index("duels reload") > max(loads)
     arena = yaml.safe_load((out / "files/plugins/WorldGuard/worlds/pvp_arena/regions.yml").read_text())
     flags = arena["regions"]["__global__"]["flags"]
-    assert (flags["block-break"], flags["block-place"], flags["pvp"]) == ("deny", "deny", "allow")
+    assert (flags["block-break"], flags["block-place"], flags["pvp"]) == ("allow", "allow", "allow")
+    assert "ignore-perms=worldspec.arena.edit" in \
+        (out / "files/plugins/WorldGuard/worlds/pvp_arena/blacklist.txt").read_text()
+    aliases = yaml.safe_load((out / "files/commands.yml").read_text())["aliases"]
+    assert len(aliases["duels-clean-arena1"]) == 9
     perms = yaml.safe_load((out / "files/permissions.yml").read_text())
     assert perms["worldspec.duels"]["children"] == {"duels.queue": True}
     for f in ("arenas", "kits", "queues", "lobby"):  # Duels data copied byte for byte (merge: replace)

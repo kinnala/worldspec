@@ -7,6 +7,12 @@ worldspec.hub:
   children:
     multiverse.teleport.self.w.hub: true
 
+# Breaking pvp_arena's own blocks (its WorldGuard blacklist ignores this permission):
+# operators only, so the arena can still be edited in game.
+worldspec.arena.edit:
+  description: Break the duel arena's own blocks
+  default: op
+
 # Duels: everyone may join queues (/queue, and the queue NPC in pvp_lobby). Challenging a
 # player with /duel is allowed by default already.
 worldspec.duels:

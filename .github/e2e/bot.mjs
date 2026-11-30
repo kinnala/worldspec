@@ -1,7 +1,8 @@
 // A test player for the e2e run: joins the example server, reports what it has, and leaves.
 //   node bot.mjs give      join, wait until the console has given it 3 diamonds, leave
 //   node bot.mjs check     join, report its diamonds, then type each line written to the inbox
-//                          file; "click-npc" left-clicks the nearest other player entity (an NPC)
+//                          file; "click-npc" left-clicks the nearest other player entity (an NPC),
+//                          "dig X Y Z" breaks the block there (instantly in creative mode)
 //                          file ($BOT_INBOX) as chat, e.g. "/hub"; leave on "quit"
 // It speaks 26.1 (the newest version mineflayer knows); the example's ViaVersion and
 // ViaBackwards translate. Prints "bot: ..." lines that player.sh waits for.
@@ -49,7 +50,16 @@ bot.once('spawn', async () => {
       unlinkSync(inbox)
       if (lines.includes('quit')) break
       for (const line of lines) {
-        if (line === 'click-npc') {
+        if (line.startsWith('dig ')) {
+          const [x, y, z] = line.split(' ').slice(1).map(Number)
+          const block = bot.blockAt(bot.entity.position.clone().set(x, y, z))
+          say(`digging ${block ? block.name : 'nothing'} at ${x} ${y} ${z}`)
+          if (block) {
+            try { await bot.dig(block, 'ignore') } catch (err) { say(`dig failed: ${err.message}`) }
+            await sleep(1000)
+            say(`after digging: ${bot.blockAt(bot.entity.position.clone().set(x, y, z))?.name}`)
+          }
+        } else if (line === 'click-npc') {
           const npc = bot.nearestEntity((e) => e.type === 'player' && e !== bot.entity)
           if (!npc) { say('no NPC in sight'); continue }
           const p = npc.position

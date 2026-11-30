@@ -10,8 +10,10 @@ builds:
     at: { x: 0, y: -60, z: 0 }
 plugins: [worldguard]
 files:
-  - from: config/regions.yml          # no placing or breaking blocks; PvP on
+  - from: config/regions.yml          # building allowed, PvP on, no explosions or fire
     to: plugins/WorldGuard/worlds/pvp_arena/regions.yml
+  - from: config/blacklist.txt        # ... but the arena's own blocks cannot be broken
+    to: plugins/WorldGuard/worlds/pvp_arena/blacklist.txt
 multiverse:
   alias: "&4PvP Arena"
   gamemode: survival

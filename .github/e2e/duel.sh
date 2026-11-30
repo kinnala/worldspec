@@ -21,10 +21,35 @@ for b in DuelBotA DuelBotB; do echo "/queue join 1v1_diamondpot" > /tmp/inbox-$b
 sleep 10   # match found, teleport, countdown
 echo "--- where the bots are"
 for b in DuelBotA DuelBotB; do console whois $b | grep -i location | sed "s/^/$b /" | tee -a /tmp/duel-where.txt; done
+echo "--- build and break in the arena, during the match"
+in_arena() { console execute in minecraft:pvp_arena "$@"; }
+console gamemode creative DuelBotA           # breaks blocks instantly; WorldGuard still applies (not an operator)
+in_arena run setblock 10 -58 28 minecraft:cobweb   # next to DuelBotA: its own block to break
+echo "dig 9 -59 28" > /tmp/inbox-DuelBotA       # the iron block under its feet: protected
+sleep 4
+echo "dig 10 -58 28" > /tmp/inbox-DuelBotA      # the cobweb: allowed
+sleep 4
+in_arena if block 9 -59 28 minecraft:iron_block | tee /tmp/arena-protected.txt
+in_arena if block 10 -58 28 minecraft:air | tee /tmp/arena-own-broken.txt
+echo "--- what players leave behind, then DuelBotA wins"
+in_arena run setblock 30 -58 28 minecraft:cobweb
+in_arena run setblock 31 -58 28 minecraft:water
+in_arena run summon minecraft:item 30 -57 28 '{Item:{id:"minecraft:string",count:1}}'
+console minecraft:kill DuelBotB
+sleep 10   # 5 s teleport-delay, the cleanup runs 6 s after the match ends
+in_arena if block 30 -58 28 minecraft:air | tee /tmp/arena-cobweb.txt
+in_arena if block 31 -58 28 minecraft:air | tee /tmp/arena-water.txt
+in_arena unless entity '@e[type=minecraft:item,x=2,y=-60,z=2,dx=58,dy=32,dz=53]' | tee /tmp/arena-items.txt
+in_arena if block 9 -59 28 minecraft:iron_block | tee -a /tmp/arena-protected.txt
 echo "--- server log"
-$compose logs --no-color --since 40s mc | tr -d '\r' | grep -iE 'duel|queue|arena|DuelBot' | tail -15
+$compose logs --no-color --since 120s mc | tr -d '\r' | grep -iE "duel|queue|arena|DuelBot|blacklist|cannot be broken" | tail -20
 for b in DuelBotA DuelBotB; do echo quit > /tmp/inbox-$b; done
 for p in "${pids[@]}"; do wait $p; done
 for b in DuelBotA DuelBotB; do echo "--- $b"; grep -E '^bot: (chat|kicked|error)' /tmp/bot-$b.log | head -12; done
 check "both bots were teleported to the arena in pvp_arena" "[ \$(grep -cw pvp_arena /tmp/duel-where.txt) -eq 2 ]"
+check "the arena's own blocks cannot be broken (blacklist)" "[ \$(grep -c 'Test passed' /tmp/arena-protected.txt) -eq 2 ]"
+check "players can break their own blocks in the arena" "grep -q 'Test passed' /tmp/arena-own-broken.txt"
+check "after the match: placed cobweb cleared" "grep -q 'Test passed' /tmp/arena-cobweb.txt"
+check "after the match: placed water cleared" "grep -q 'Test passed' /tmp/arena-water.txt"
+check "after the match: dropped items cleared" "grep -q 'Test passed' /tmp/arena-items.txt"
 exit $fail
