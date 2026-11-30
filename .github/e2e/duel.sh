@@ -56,7 +56,7 @@ cat /tmp/arena-cobweb.txt /tmp/arena-water.txt /tmp/arena-items.txt
 in_arena if block 9 -59 28 minecraft:iron_block | tee -a /tmp/arena-protected.txt
 echo "--- diagnostics: server log since the kill (without RCON connection lines)"
 $compose logs --no-color --since 45s mc | tr -d '\r' | grep -v "Thread RCON Client" | tail -40 | cut -c1-200
-check "Duels ran its end commands (the e2e marker)" "$compose logs --no-color mc | grep -q '\[e2e\] end commands ran for arena1'"
+check "Duels ran its end commands (the e2e marker)" "$compose logs --no-color mc | grep '\[e2e\] end commands ran for arena1' >/dev/null"
 echo "--- diagnostics: the cleanup alias run by hand"
 console duels-clean-arena1
 $compose logs --no-color mc | tr -d '\r' | grep -iE "alias|commands\.yml" | head -5
