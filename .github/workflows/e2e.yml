@@ -89,6 +89,11 @@ jobs:
         if: always()
         run: .github/e2e/duels.sh
 
+      - name: Console command right after up -d (diagnostic)
+        # recreates the container, so it runs after the steps that inspect the running one
+        if: always()
+        run: .github/e2e/console-repro.sh
+
       - name: Collect logs and config
         if: always()
         run: |

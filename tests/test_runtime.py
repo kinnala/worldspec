@@ -180,3 +180,51 @@ def test_console_and_stdin(built, tmp_path, env):
     finally:
         proc.kill()
         proc.wait()
+
+
+def test_unknown_arguments_never_start_a_server(capsys):
+    # `docker compose run mc python3 /papermc/spec/worldspec-run.py console mv list` arrives
+    # as these arguments, because the image's entrypoint already is worldspec-run.py
+    assert rt.main(["python3", "/papermc/spec/worldspec-run.py", "console", "mv", "list"]) == 2
+    err = capsys.readouterr().err
+    assert "unknown arguments" in err and "docker compose exec" in err
+
+
+def test_second_server_on_the_same_volume_is_refused(built, tmp_path, env):
+    data = tmp_path / "data"
+    held = rt.lock_volume(data)  # a server already running on this volume
+    try:
+        with pytest.raises(SystemExit, match="another server is already running"):
+            rt.run(rt.load_plan(built), built, tmp_path / "server", data, env)
+        assert not (tmp_path / "server").exists()  # refused before touching the server folder
+    finally:
+        held.close()
+    lock = rt.lock_volume(data)  # free again once the first one is gone
+    lock.close()
+
+
+def test_console_waits_for_a_starting_server(built, tmp_path, env, capsys):
+    import subprocess
+    import threading
+    server = tmp_path / "server"
+    rt.prepare(rt.load_plan(built), built, server, tmp_path / "data", env)
+    procs = []
+    starter = threading.Timer(2, lambda: procs.append(subprocess.Popen(
+        [sys.executable, str(TESTS / "fake_paper.py")], cwd=server, env=env,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)))
+    starter.start()  # RCON comes up only after the command was typed
+    try:
+        replies = []
+        assert rt.console(["mv", "list"], server, out=replies.append, wait=30) == 0
+        assert replies == ["ok"]
+        assert "still starting" in capsys.readouterr().err
+    finally:
+        starter.cancel()
+        for p in procs:
+            p.kill()
+            p.wait()
+
+
+def test_console_gives_up_when_nothing_answers(tmp_path, capsys):
+    assert rt.console(["mv", "list"], tmp_path / "no-server", wait=1) == 1
+    assert "did not answer on RCON" in capsys.readouterr().err
