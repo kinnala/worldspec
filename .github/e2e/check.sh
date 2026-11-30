@@ -32,7 +32,7 @@ check "no plugin failed to enable" "! grep -E 'Error occurred while enabling|Cou
 check "EssentialsX does not warn about the server version" \
   "! grep -iE '\[Essentials\].*(unsupported|not supported)' /tmp/server.log"
 # `mv list` shows aliases; GriefPrevention's saved config names every loaded world as Paper does
-for w in hub pvp_lobby ffa_arena smp smp_nether smp_end creative; do
+for w in hub pvp_lobby pvp_arena ffa_arena smp smp_nether smp_end creative; do
   check "world $w loaded under that name" "grep -q '^$w: ' /tmp/gp-modes.txt"
 done
 for n in to_creative to_smp to_pvp; do

@@ -6,6 +6,7 @@ GriefPrevention:
       creative: Creative
       hub: Disabled
       pvp_lobby: Disabled
+      pvp_arena: Disabled
       ffa_arena: Disabled
       smp: Disabled
       smp_nether: Disabled
