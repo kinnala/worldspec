@@ -36,10 +36,17 @@ in_arena run setblock 30 -58 28 minecraft:cobweb
 in_arena run setblock 31 -58 28 minecraft:water
 in_arena run summon minecraft:item 30 -57 28 '{Item:{id:"minecraft:string",count:1}}'
 console minecraft:kill DuelBotB
-sleep 10   # the cleanup runs as Duels' end command, after the 5 s teleport-delay
-in_arena if block 30 -58 28 minecraft:air | tee /tmp/arena-cobweb.txt
-in_arena if block 31 -58 28 minecraft:air | tee /tmp/arena-water.txt
-in_arena unless entity '@e[type=minecraft:item,x=2,y=-60,z=2,dx=58,dy=32,dz=53]' | tee /tmp/arena-items.txt
+# Duels finishes the match a few seconds after the death, waits its teleport-delay, then runs
+# the end command; poll until the arena is clean
+for t in $(seq 30); do
+  sleep 1
+  in_arena if block 30 -58 28 minecraft:air > /tmp/arena-cobweb.txt
+  in_arena if block 31 -58 28 minecraft:air > /tmp/arena-water.txt
+  in_arena unless entity '@e[type=minecraft:item,x=2,y=-60,z=2,dx=58,dy=32,dz=53]' > /tmp/arena-items.txt
+  if grep -q 'Test passed' /tmp/arena-cobweb.txt && grep -q 'Test passed' /tmp/arena-water.txt \
+     && grep -q 'Test passed' /tmp/arena-items.txt; then echo "arena clean ${t} s after the match ended"; break; fi
+done
+cat /tmp/arena-cobweb.txt /tmp/arena-water.txt /tmp/arena-items.txt
 in_arena if block 9 -59 28 minecraft:iron_block | tee -a /tmp/arena-protected.txt
 echo "--- diagnostics: server log around the match end (unfiltered)"
 $compose logs --no-color --since 25s mc | tr -d '\r' | tail -40 | cut -c1-200
