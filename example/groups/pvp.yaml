@@ -1,7 +1,7 @@
 apiVersion: worldspec/v1
 kind: Group
 name: pvp
-worlds: [pvp_lobby, ffa_arena]
+worlds: [pvp_lobby, pvp_arena, ffa_arena]
 requires: [hub]
 plugins: [duels]   # trial
 files:

@@ -1,0 +1,17 @@
+apiVersion: worldspec/v1
+kind: World
+name: pvp_arena
+map:
+  source: vanilla
+  type: flat
+  seed: 1
+multiverse:
+  alias: "&4PvP Arena"
+  gamemode: survival
+  difficulty: normal
+  pvp: true
+gamerules:
+  keep_inventory: true
+  advance-time: false
+  advance_weather: false
+  spawn_mobs: false
