@@ -88,6 +88,29 @@ folder, then unloaded, moved to the volume, linked back and loaded again (Multiv
 not create a world into an existing folder). The entrypoint also writes
 `allowed_symlinks.txt`, without which Minecraft refuses to load worlds containing links.
 
+### Updating a running server
+
+After pulling new code or changing the spec, rebuild the image and let Compose replace the
+container. Run from the `example/` folder (the image name matches `example/compose.yaml`):
+
+```sh
+git pull
+worldspec lock
+worldspec build servers/main.yaml -o build --baker-jar ../dist/worldspec-baker.jar --accept-eula --java /opt/homebrew/opt/openjdk/bin/java
+docker build -t worldspec-example build/
+docker compose up -d
+```
+
+- `--java` is a Java 25 runtime; the path above is Homebrew's on macOS. Leave the option
+  out if `java` on your `PATH` already is Java 25.
+- `worldspec lock` keeps existing pins and only resolves plugins that are new or changed
+  in the catalog.
+- `docker compose up -d` replaces only containers whose image or settings changed; the
+  server restarts, so players are disconnected briefly. Worlds and player data stay on the
+  volume. `docker compose restart` would keep the old container settings.
+- Never `docker compose down -v` to update: `-v` deletes the volumes with all player data,
+  persistent worlds and the database.
+
 ### Server console
 
 Two ways in, both tested on Paper 26.3:
