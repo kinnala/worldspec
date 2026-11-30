@@ -60,6 +60,17 @@ jobs:
           worldspec build example/servers/main.yaml -o build
           --baker-jar dist/worldspec-baker.jar --accept-eula --java "$JAVA_HOME/bin/java"
 
+      - name: Mark Duels end commands (test image only)
+        # an extra end command that logs, so the duel test can see whether Duels runs them
+        run: |
+          python3 - <<'PY'
+          import yaml
+          p = "build/files/plugins/Duels/config.yml"
+          d = yaml.safe_load(open(p))
+          d["duel"]["match"]["end-commands"]["commands"].insert(0, "say [e2e] end commands ran for %arena%")
+          yaml.safe_dump(d, open(p, "w"), sort_keys=False, allow_unicode=True)
+          PY
+
       - name: Build image
         run: docker build -t worldspec-example build/
 
