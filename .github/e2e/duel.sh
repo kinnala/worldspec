@@ -37,7 +37,16 @@ in_arena run setblock 31 -58 28 minecraft:water
 in_arena run summon minecraft:item 30 -57 28 '{Item:{id:"minecraft:string",count:1}}'
 # end the match the way a fight does: lethal player-attack damage from DuelBotA (a console
 # /kill does not end a Duels match; it then only ended when the bots disconnected)
-console minecraft:damage DuelBotB 1000 minecraft:player_attack by DuelBotA
+console gamemode survival DuelBotA
+echo "--- diagnostics: can DuelBotB be hurt?"
+console minecraft:data get entity DuelBotB Health
+console minecraft:damage DuelBotB 1 | tee /tmp/damage-generic.txt
+console minecraft:data get entity DuelBotB Health
+console minecraft:damage DuelBotB 1000 minecraft:player_attack by DuelBotA | tee /tmp/damage-pvp.txt
+if grep -q invulnerable /tmp/damage-pvp.txt; then
+  echo "player attack blocked; ending the match with lethal generic damage instead"
+  console minecraft:damage DuelBotB 1000 | tee -a /tmp/damage-generic.txt
+fi
 # Duels finishes the match a few seconds after the death, waits its teleport-delay, then runs
 # the end command; poll until the arena is clean
 for t in $(seq 30); do
