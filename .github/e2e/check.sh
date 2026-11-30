@@ -52,8 +52,10 @@ check "NPC queue_1v1_diamondpot exists in pvp_lobby" "grep -E 'queue_1v1_diamond
 # WorldGuard answers region commands asynchronously, after RCON has returned, so check the
 # region file it loads and that it logged no region errors
 $compose exec -T mc cat /papermc/server/plugins/WorldGuard/worlds/pvp_arena/regions.yml > /tmp/rg-arena.yml 2>&1
-check "pvp_arena: WorldGuard region file denies placing and breaking, allows PvP" \
-  "grep -q 'block-break: deny' /tmp/rg-arena.yml && grep -q 'block-place: deny' /tmp/rg-arena.yml && grep -q 'pvp: allow' /tmp/rg-arena.yml"
+check "pvp_arena: WorldGuard region file allows building and PvP" \
+  "grep -q 'block-break: allow' /tmp/rg-arena.yml && grep -q 'block-place: allow' /tmp/rg-arena.yml && grep -q 'pvp: allow' /tmp/rg-arena.yml"
+$compose exec -T mc cat /papermc/server/plugins/WorldGuard/worlds/pvp_arena/blacklist.txt > /tmp/bl-arena.txt 2>&1
+check "pvp_arena: WorldGuard blacklist protects the arena's blocks" "grep -q 'on-break=deny' /tmp/bl-arena.txt && grep -q 'iron_block' /tmp/bl-arena.txt"
 check "WorldGuard loaded its regions without errors" "! grep -iE 'WorldGuard.*(failed to load|error).*region|region.*(failed to load|could not)' /tmp/server.log"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
