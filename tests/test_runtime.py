@@ -173,6 +173,7 @@ def test_console_and_stdin(built, tmp_path, env):
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     try:
         time.sleep(1)
+        rt.READY.write_text("ready\n")  # what run() writes once the startup commands are done
         replies = []
         assert rt.console(["say", "hello"], server, out=replies.append) == 0
         assert replies == ["ok"]
@@ -209,10 +210,14 @@ def test_console_waits_for_a_starting_server(built, tmp_path, env, capsys):
     server = tmp_path / "server"
     rt.prepare(rt.load_plan(built), built, server, tmp_path / "data", env)
     procs = []
-    starter = threading.Timer(2, lambda: procs.append(subprocess.Popen(
-        [sys.executable, str(TESTS / "fake_paper.py")], cwd=server, env=env,
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)))
-    starter.start()  # RCON comes up only after the command was typed
+    def start():  # the server comes up, then finishes its startup commands, after the command was typed
+        procs.append(subprocess.Popen([sys.executable, str(TESTS / "fake_paper.py")], cwd=server, env=env,
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+        time.sleep(1)
+        rt.READY.write_text("ready\n")
+    import time
+    starter = threading.Timer(2, start)
+    starter.start()
     try:
         replies = []
         assert rt.console(["mv", "list"], server, out=replies.append, wait=30) == 0
@@ -225,6 +230,7 @@ def test_console_waits_for_a_starting_server(built, tmp_path, env, capsys):
             p.wait()
 
 
-def test_console_gives_up_when_nothing_answers(tmp_path, capsys):
+def test_console_gives_up_when_nothing_answers(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(rt, "READY", tmp_path / "ready")
     assert rt.console(["mv", "list"], tmp_path / "no-server", wait=1) == 1
-    assert "did not answer on RCON" in capsys.readouterr().err
+    assert "was not ready" in capsys.readouterr().err
