@@ -441,18 +441,22 @@ def _connect_rcon(server: Path) -> "Rcon":
 def console(args, server=SERVER, out=print, wait=120):
     """Send console commands over RCON, using the password of the server's current run.
 
-    Right after a (re)start RCON is not up yet: wait up to `wait` seconds for it, re-reading
-    server.properties each time, since every start writes a new password.
+    Right after a (re)start the server is not ready: wait up to `wait` seconds until the
+    startup commands have run (the READY marker the healthcheck uses). RCON already answers
+    before that, but commands sent then can come back empty. Re-read server.properties on
+    each try, since every start writes a new password.
     """
     deadline = time.monotonic() + wait
     told = False
     while True:
         try:
+            if not READY.exists():
+                raise OSError("not ready")
             rcon = _connect_rcon(server)
             break
-        except (OSError, KeyError):  # no server.properties yet, or RCON not listening yet
+        except (OSError, KeyError):  # not ready, no server.properties, or RCON not listening
             if time.monotonic() >= deadline:
-                print(f"[worldspec] the server did not answer on RCON within {wait} s. Is it running? "
+                print(f"[worldspec] the server was not ready within {wait} s. Is it running? "
                       "Check `docker compose ps` and `docker compose logs mc`.", file=sys.stderr)
                 return 1
             if not told:
