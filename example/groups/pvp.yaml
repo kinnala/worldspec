@@ -24,3 +24,9 @@ files:
     merge: replace
 inventories:
   share: [all]        # PvP kits stay separate from SMP items
+commands:
+  # Duels reads arenas.json and lobby.json when it starts, before Multiverse has loaded
+  # pvp_arena and pvp_lobby, so their spawns get no world and duels never leave the lobby.
+  # Group commands run after all worlds are loaded: re-read them now. (Unloading Duels saves
+  # no arena or lobby data, so the shipped files are not overwritten.)
+  - "duels reload"

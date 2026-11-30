@@ -8,6 +8,10 @@ map:
 builds:
   - schematic: builds/pvp_arena.schem
     at: { x: 0, y: -60, z: 0 }
+plugins: [worldguard]
+files:
+  - from: config/regions.yml          # no placing or breaking blocks; PvP on
+    to: plugins/WorldGuard/worlds/pvp_arena/regions.yml
 multiverse:
   alias: "&4PvP Arena"
   gamemode: survival

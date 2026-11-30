@@ -117,6 +117,13 @@ def test_full_build(example, http, tmp_path, monkeypatch):
         "to_creative": "hub", "to_smp": "hub", "to_pvp": "hub", "queue_1v1_diamondpot": "pvp_lobby"}
     queue_npc = next(n for n in npcs.values() if n["name"] == "queue_1v1_diamondpot")
     assert queue_npc["actions"]["ANY_CLICK"]["1"] == {"action": "player_command", "value": "queue join 1v1_diamondpot"}
+    # Duels must re-read its arenas once Multiverse has loaded every world
+    names = [c for c, _ in cmds]
+    loads = [i for i, c in enumerate(names) if c.startswith(("mv import", "mv create", "mv load"))]
+    assert names.index("duels reload") > max(loads)
+    arena = yaml.safe_load((out / "files/plugins/WorldGuard/worlds/pvp_arena/regions.yml").read_text())
+    flags = arena["regions"]["__global__"]["flags"]
+    assert (flags["block-break"], flags["block-place"], flags["pvp"]) == ("deny", "deny", "allow")
     perms = yaml.safe_load((out / "files/permissions.yml").read_text())
     assert perms["worldspec.duels"]["children"] == {"duels.queue": True}
     for f in ("arenas", "kits", "queues", "lobby"):  # Duels data copied byte for byte (merge: replace)

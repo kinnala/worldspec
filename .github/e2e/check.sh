@@ -49,6 +49,8 @@ echo "--- duels list"; console duels list | tee /tmp/duels-list.txt
 check "Duels loaded arena arena1 and kit diamondpot" "grep -q arena1 /tmp/duels-list.txt && grep -q diamondpot /tmp/duels-list.txt"
 console npc list > /tmp/npc-all.txt
 check "NPC queue_1v1_diamondpot exists in pvp_lobby" "grep -E 'queue_1v1_diamondpot .* in pvp_lobby' /tmp/npc-all.txt >/dev/null"
+echo "--- WorldGuard in pvp_arena"; console rg info -w pvp_arena __global__ | tee /tmp/rg-arena.txt
+check "pvp_arena: no placing or breaking blocks, PvP allowed" "grep -qi 'block-break: DENY' /tmp/rg-arena.txt && grep -qi 'block-place: DENY' /tmp/rg-arena.txt && grep -qi 'pvp: ALLOW' /tmp/rg-arena.txt"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
   "! grep -v '^creative: ' /tmp/gp-modes.txt | grep -v ': Disabled$'"

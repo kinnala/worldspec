@@ -1,0 +1,22 @@
+# WorldGuard regions for the duel arena: players fight, but the arena cannot change.
+# Nothing can be placed or broken (cobwebs and water buckets do nothing here); operators
+# bypass this, so the arena can still be edited in game. The world is also rebuilt from
+# builds/pvp_arena.schem on every start.
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      block-break: deny
+      block-place: deny
+      pvp: allow
+      tnt: deny
+      creeper-explosion: deny
+      other-explosion: deny
+      fire-spread: deny
+      lava-fire: deny
+      lighter: deny
+      ice-melt: deny
+      leaf-decay: deny
+    owners: {}
+    members: {}
