@@ -201,3 +201,30 @@ def test_second_server_on_the_same_volume_is_refused(built, tmp_path, env):
         held.close()
     lock = rt.lock_volume(data)  # free again once the first one is gone
     lock.close()
+
+
+def test_console_waits_for_a_starting_server(built, tmp_path, env, capsys):
+    import subprocess
+    import threading
+    server = tmp_path / "server"
+    rt.prepare(rt.load_plan(built), built, server, tmp_path / "data", env)
+    procs = []
+    starter = threading.Timer(2, lambda: procs.append(subprocess.Popen(
+        [sys.executable, str(TESTS / "fake_paper.py")], cwd=server, env=env,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)))
+    starter.start()  # RCON comes up only after the command was typed
+    try:
+        replies = []
+        assert rt.console(["mv", "list"], server, out=replies.append, wait=30) == 0
+        assert replies == ["ok"]
+        assert "still starting" in capsys.readouterr().err
+    finally:
+        starter.cancel()
+        for p in procs:
+            p.kill()
+            p.wait()
+
+
+def test_console_gives_up_when_nothing_answers(tmp_path, capsys):
+    assert rt.console(["mv", "list"], tmp_path / "no-server", wait=1) == 1
+    assert "did not answer on RCON" in capsys.readouterr().err

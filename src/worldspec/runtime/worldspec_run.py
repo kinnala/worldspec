@@ -429,14 +429,36 @@ def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
 
 # ------------------------------------------------------------------ console
 
-def console(args, server=SERVER, out=print):
-    """Send console commands over RCON, using the password of the server's current run."""
+def _connect_rcon(server: Path) -> "Rcon":
     props = {}
     for line in (server / "server.properties").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith("#"):
             k, v = line.split("=", 1)
             props[k.strip()] = v.strip()
-    rcon = Rcon("127.0.0.1", int(props.get("rcon.port", RCON_PORT)), props["rcon.password"])
+    return Rcon("127.0.0.1", int(props.get("rcon.port", RCON_PORT)), props["rcon.password"])
+
+
+def console(args, server=SERVER, out=print, wait=120):
+    """Send console commands over RCON, using the password of the server's current run.
+
+    Right after a (re)start RCON is not up yet: wait up to `wait` seconds for it, re-reading
+    server.properties each time, since every start writes a new password.
+    """
+    deadline = time.monotonic() + wait
+    told = False
+    while True:
+        try:
+            rcon = _connect_rcon(server)
+            break
+        except (OSError, KeyError):  # no server.properties yet, or RCON not listening yet
+            if time.monotonic() >= deadline:
+                print(f"[worldspec] the server did not answer on RCON within {wait} s. Is it running? "
+                      "Check `docker compose ps` and `docker compose logs mc`.", file=sys.stderr)
+                return 1
+            if not told:
+                print("[worldspec] the server is still starting; waiting for it...", file=sys.stderr)
+                told = True
+            time.sleep(2)
     try:
         if args:
             out(_clean(rcon.command(" ".join(args))))
