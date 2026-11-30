@@ -12,9 +12,8 @@ for b in DuelBotA DuelBotB; do
   rm -f /tmp/inbox-$b
   (cd "$BOT_DIR" && BOT_NAME=$b BOT_INBOX=/tmp/inbox-$b node bot.mjs check) > /tmp/bot-$b.log 2>&1 &
   pids+=($!)
-done
-for b in DuelBotA DuelBotB; do
   for _ in $(seq 60); do grep -q 'bot: ready' /tmp/bot-$b.log && break; sleep 1; done
+  sleep 5  # both bots connect from one address: Bukkit throttles reconnects within 4 s
 done
 for b in DuelBotA DuelBotB; do console mv tp $b pvp_lobby; done
 sleep 2
