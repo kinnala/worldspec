@@ -217,10 +217,10 @@ duel:
       # %loser% - Name of the loser of the match
       # {delay:x} - Used to give x ms of delay before running any command
       # %arena% - Name of the arena (also replaced, although not listed above)
-      # Runs once per match with a winner, as the console; 6 s: after the winner's 5 s
-      # teleport-delay. Ties and time-outs skip it; a restart rebuilds the arena anyway.
+      # Runs once per match with a winner, as the console, after the winner's teleport-delay
+      # (so the arena is empty). Ties and time-outs skip it; a restart rebuilds the arena anyway.
       commands:
-        - 'duels-clean-%arena%{delay:6000}'
+        - 'duels-clean-%arena%'
 
   projectile-hit-message:
     # If set to 'true', a message from lang.yml will be sent to the shooter of the projectile.

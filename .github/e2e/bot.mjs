@@ -55,6 +55,11 @@ bot.once('spawn', async () => {
           const block = bot.blockAt(bot.entity.position.clone().set(x, y, z))
           say(`digging ${block ? block.name : 'nothing'} at ${x} ${y} ${z}`)
           if (block) {
+            // in creative mode a sword cannot break blocks: hold something else
+            const slot = [...Array(9).keys()].find((i) => !bot.inventory.slots[36 + i]?.name?.endsWith('_sword'))
+            if (slot !== undefined) bot.setQuickBarSlot(slot)
+            await sleep(300)
+            say(`holding ${bot.heldItem?.name ?? 'nothing'}`)
             try { await bot.dig(block, 'ignore') } catch (err) { say(`dig failed: ${err.message}`) }
             await sleep(1000)
             say(`after digging: ${bot.blockAt(bot.entity.position.clone().set(x, y, z))?.name}`)

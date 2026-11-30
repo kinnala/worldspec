@@ -101,7 +101,7 @@ def _arena_box(example):
 import re
 import yaml
 
-FILL = re.compile(r"execute in minecraft:pvp_arena run fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) "
+FILL = re.compile(r"execute in minecraft:pvp_arena run minecraft:fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) "
                   r"minecraft:air replace minecraft:(\w+)")
 # kit items that place a block, and the block to clear
 PLACES = {"cobweb": "cobweb", "water_bucket": "water", "lava_bucket": "lava", "powder_snow_bucket": "powder_snow"}
@@ -140,4 +140,4 @@ def test_arena_cleanup_covers_every_arena_and_the_kits_blocks(example):
             for x in range(lo[0], hi[0] + 1):  # the slices cover the box along x, full height and depth
                 assert any(f[0] <= x <= f[3] and f[1] <= lo[1] and f[4] >= hi[1] and f[2] <= lo[2] and f[5] >= hi[2]
                            for f in fills), f"{block} not cleared at x={x} in {arena['name']}"
-        assert any("kill @e[type=!minecraft:player" in c for c in cmds)
+        assert any("run minecraft:kill @e[type=!minecraft:player" in c for c in cmds)
