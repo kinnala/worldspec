@@ -104,7 +104,10 @@ docker compose exec mc python3 /papermc/spec/worldspec-run.py console mv list
 docker compose exec mc python3 /papermc/spec/worldspec-run.py console     # interactive prompt
 ```
 
-The second needs no extra compose settings and suits scripts and cron jobs. RCON is never
+The second needs no extra compose settings and suits scripts and cron jobs. Use
+`docker compose exec`, not `docker compose run`: `run` starts a new container from the image,
+whose entrypoint would start a second server on the same volume. The runtime refuses both:
+it rejects arguments it does not know, and it locks `/data` so only one server runs on it. RCON is never
 exposed outside the container; the command reads the password of the current run from
 inside it.
 

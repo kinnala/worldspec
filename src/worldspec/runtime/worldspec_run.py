@@ -17,6 +17,7 @@ Usage:
                              run one console command (or open a prompt) on the running server
 """
 
+import fcntl
 import json
 import os
 import re
@@ -328,8 +329,30 @@ def java_command(plan, env):
     return base + [f"-Xms{mem}", f"-Xmx{mem}", *flags, "-jar", "server.jar", "--nogui"]
 
 
+def lock_volume(data: Path):
+    """Hold an exclusive lock on the volume for as long as this process runs.
+
+    Two servers on one volume (e.g. a second container from `docker compose run`) would
+    write the same worlds and player files. Returns the open lock file; keep a reference.
+    """
+    data.mkdir(parents=True, exist_ok=True)
+    f = open(data / ".worldspec.lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        raise SystemExit(f"[worldspec] another server is already running on {data} (a second container "
+                         "on the same volume?). To send console commands to it, use "
+                         "`docker compose exec mc python3 /papermc/spec/worldspec-run.py console ...`; "
+                         "`docker compose run` starts a new container.")
+    f.write(f"{os.getpid()}\n")
+    f.flush()
+    return f
+
+
 def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
     env = dict(os.environ if env is None else env)
+    volume_lock = lock_volume(data)  # noqa: F841 (held until the process exits)
     READY.unlink(missing_ok=True)
     cmds, password, relocate = prepare(plan, spec, server, data, env)
     proc = subprocess.Popen(java_command(plan, env), cwd=server, env=env, stdin=subprocess.PIPE,
@@ -455,8 +478,22 @@ def audit(plan, spec=SPEC, server=SERVER):
     return report
 
 
+COMMANDS = ("console", "prepare", "audit")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] not in COMMANDS:
+        # e.g. `docker compose run mc python3 .../worldspec-run.py console ...`: the image's
+        # entrypoint already is worldspec-run.py, so the arguments arrive as "python3 ...".
+        # Never fall back to starting a second server.
+        print(f"[worldspec] unknown arguments: {' '.join(argv)}\n"
+              f"  commands: {', '.join(COMMANDS)}; no arguments starts the server.\n"
+              "  To reach the running server, use `docker compose exec` (`docker compose run` starts a "
+              "new container):\n"
+              "    docker compose exec mc python3 /papermc/spec/worldspec-run.py console mv list",
+              file=sys.stderr)
+        return 2
     if argv[:1] == ["console"]:
         return console(argv[1:])
     plan = load_plan()

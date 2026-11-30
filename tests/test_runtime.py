@@ -180,3 +180,24 @@ def test_console_and_stdin(built, tmp_path, env):
     finally:
         proc.kill()
         proc.wait()
+
+
+def test_unknown_arguments_never_start_a_server(capsys):
+    # `docker compose run mc python3 /papermc/spec/worldspec-run.py console mv list` arrives
+    # as these arguments, because the image's entrypoint already is worldspec-run.py
+    assert rt.main(["python3", "/papermc/spec/worldspec-run.py", "console", "mv", "list"]) == 2
+    err = capsys.readouterr().err
+    assert "unknown arguments" in err and "docker compose exec" in err
+
+
+def test_second_server_on_the_same_volume_is_refused(built, tmp_path, env):
+    data = tmp_path / "data"
+    held = rt.lock_volume(data)  # a server already running on this volume
+    try:
+        with pytest.raises(SystemExit, match="another server is already running"):
+            rt.run(rt.load_plan(built), built, tmp_path / "server", data, env)
+        assert not (tmp_path / "server").exists()  # refused before touching the server folder
+    finally:
+        held.close()
+    lock = rt.lock_volume(data)  # free again once the first one is gone
+    lock.close()
