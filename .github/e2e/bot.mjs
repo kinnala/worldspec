@@ -22,14 +22,9 @@ const bot = mineflayer.createBot({
 const write = bot._client.write.bind(bot._client)
 const MOVEMENT = new Set(['position', 'position_look', 'look', 'flying'])
 bot._client.write = (packet, params) => (MOVEMENT.has(packet) ? undefined : write(packet, params))
-// Since 1.21.4 a player is invulnerable after joining or changing worlds until the client says
-// it has loaded the world. Real clients always do; mineflayer only does on its first spawn, so
-// after Duels teleports the bot into the arena it could never be hurt (or lose a duel).
-const loaded = () => setTimeout(() => {
-  if (bot.supportFeature('sendsPlayerLoadedPacket')) write('player_loaded', {})
-}, 500)
-bot._client.on('respawn', loaded)    // world change
-bot._client.on('position', loaded)   // teleport
+// Limitation: after a world change (e.g. a Duels teleport into the arena) the bot cannot be hurt.
+// 26.3 completes a world change when the client confirms the teleport with its position;
+// ViaBackwards builds that from the 26.1 confirmation plus a movement packet, which is dropped.
 const say = (msg) => console.log(`bot: ${msg}`)
 const diamonds = () => bot.inventory.items()
   .filter((i) => i.name === 'diamond').reduce((n, i) => n + i.count, 0)

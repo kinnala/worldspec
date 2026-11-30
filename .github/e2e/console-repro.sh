@@ -2,7 +2,7 @@
 # Reproduces: `docker compose up -d`, then the README's console command in a terminal.
 # Reports what the command printed, which processes run in the container, and the server's
 # download lines. Reports only, never fails.
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 cmd="$compose exec mc python3 /papermc/spec/worldspec-run.py console mv list"
 show() {
   echo "--- processes in the container"

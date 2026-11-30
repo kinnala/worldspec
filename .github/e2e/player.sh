@@ -4,7 +4,7 @@
 #   player.sh verify   after a restart: the data is on the volume and the bot gets it back
 # Needs the bot installed next to bot.mjs in $BOT_DIR (see the e2e workflow).
 set -uo pipefail
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 console() { $compose exec -T mc python3 /papermc/spec/worldspec-run.py console "$@"; }
 name=WorldspecBot
 fail=0

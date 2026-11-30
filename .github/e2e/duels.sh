@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Trial diagnostics for Duels Optimised: what it did on a real server. Reports only, never fails.
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 in_mc() { $compose exec -T mc sh -c "$1" 2>&1; }
 
 $compose logs --no-color mc > /tmp/duels-server.log 2>&1

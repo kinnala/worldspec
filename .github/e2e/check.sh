@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks a running example server. Prints what it finds; exits non-zero on the first failure.
 set -uo pipefail
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 console() { $compose exec -T mc python3 /papermc/spec/worldspec-run.py console "$@"; }
 fail=0
 check() { if eval "$2"; then echo "ok:   $1"; else echo "FAIL: $1"; fail=1; fi; }

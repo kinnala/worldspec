@@ -2,11 +2,12 @@
 # A real duel: two bots join the 1v1_diamondpot queue, Duels matches them and should
 # teleport both to arena1 in pvp_arena. Fails if they are not there.
 set -uo pipefail
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 console() { $compose exec -T mc python3 /papermc/spec/worldspec-run.py console "$@"; }
 fail=0
 check() { if eval "$2"; then echo "ok:   $1"; else echo "FAIL: $1"; fail=1; fi; }
 
+rm -f /tmp/duel-where.txt /tmp/arena-*.txt
 pids=()
 for b in DuelBotA DuelBotB; do
   rm -f /tmp/inbox-$b
@@ -35,18 +36,12 @@ echo "--- what players leave behind, then DuelBotA wins"
 in_arena run setblock 30 -58 28 minecraft:cobweb
 in_arena run setblock 31 -58 28 minecraft:water
 in_arena run summon minecraft:item 30 -57 28 '{Item:{id:"minecraft:string",count:1}}'
-# end the match the way a fight does: lethal player-attack damage from DuelBotA (a console
-# /kill does not end a Duels match; it then only ended when the bots disconnected)
+# End the match: DuelBotB leaves, which Duels counts as a loss (like a player quitting
+# mid-duel). The bots cannot be hurt in the arena: after a world change the server waits for
+# the client to confirm the teleport, and a 26.1 bot's confirmation only gets through
+# ViaBackwards together with a movement packet, which the bots cannot send (see bot.mjs).
 console gamemode survival DuelBotA
-echo "--- diagnostics: can DuelBotB be hurt?"
-console minecraft:data get entity DuelBotB Health
-console minecraft:damage DuelBotB 1 | tee /tmp/damage-generic.txt
-console minecraft:data get entity DuelBotB Health
-console minecraft:damage DuelBotB 1000 minecraft:player_attack by DuelBotA | tee /tmp/damage-pvp.txt
-if grep -q invulnerable /tmp/damage-pvp.txt; then
-  echo "player attack blocked; ending the match with lethal generic damage instead"
-  console minecraft:damage DuelBotB 1000 | tee -a /tmp/damage-generic.txt
-fi
+echo quit > /tmp/inbox-DuelBotB
 # Duels finishes the match a few seconds after the death, waits its teleport-delay, then runs
 # the end command; poll until the arena is clean
 for t in $(seq 30); do
