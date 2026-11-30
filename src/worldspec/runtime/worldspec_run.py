@@ -381,7 +381,11 @@ def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
                 proc.stdin.write(typed)
                 proc.stdin.flush()
         except (OSError, ValueError):
-            pass  # no usable stdin (e.g. /dev/null or a closed pipe)
+            return  # no usable stdin (e.g. a closed pipe)
+        # stdin ended at once: the container was started without an open stdin, so
+        # `docker attach` shows the console but typed lines go nowhere
+        log("console input is not connected; set stdin_open: true and tty: true on the service "
+            "to type commands after docker attach (or use: worldspec-run.py console)")
 
     if env.get("WORLDSPEC_STDIN", "1") != "0":
         threading.Thread(target=forward_stdin, daemon=True).start()

@@ -61,6 +61,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}     # used by ${env:DB_PASSWORD} in config files
     volumes: ["mc-data:/data"]
     stop_grace_period: 2m
+    stdin_open: true                  # both needed to type commands after `docker attach`
+    tty: true
 volumes:
   mc-data:
 ```
@@ -91,7 +93,9 @@ not create a world into an existing folder). The entrypoint also writes
 Two ways in, both tested on Paper 26.3:
 
 ```sh
-# 1. Attach to the console (needs `stdin_open: true` and `tty: true` on the service)
+# 1. Attach to the console (needs `stdin_open: true` and `tty: true` on the service, as in the
+#    compose file above; without them you see the console but typed lines go nowhere, and the
+#    log says "console input is not connected")
 docker attach $(docker compose ps -q mc)    # type commands; detach with Ctrl+P, Ctrl+Q
                                             # (Ctrl+C or typing `stop` stops the server)
 
