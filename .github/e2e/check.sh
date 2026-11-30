@@ -49,8 +49,12 @@ echo "--- duels list"; console duels list | tee /tmp/duels-list.txt
 check "Duels loaded arena arena1 and kit diamondpot" "grep -q arena1 /tmp/duels-list.txt && grep -q diamondpot /tmp/duels-list.txt"
 console npc list > /tmp/npc-all.txt
 check "NPC queue_1v1_diamondpot exists in pvp_lobby" "grep -E 'queue_1v1_diamondpot .* in pvp_lobby' /tmp/npc-all.txt >/dev/null"
-echo "--- WorldGuard in pvp_arena"; console rg info -w pvp_arena __global__ | tee /tmp/rg-arena.txt
-check "pvp_arena: no placing or breaking blocks, PvP allowed" "grep -qi 'block-break: DENY' /tmp/rg-arena.txt && grep -qi 'block-place: DENY' /tmp/rg-arena.txt && grep -qi 'pvp: ALLOW' /tmp/rg-arena.txt"
+# WorldGuard answers region commands asynchronously, after RCON has returned, so check the
+# region file it loads and that it logged no region errors
+$compose exec -T mc cat /papermc/server/plugins/WorldGuard/worlds/pvp_arena/regions.yml > /tmp/rg-arena.yml 2>&1
+check "pvp_arena: WorldGuard region file denies placing and breaking, allows PvP" \
+  "grep -q 'block-break: deny' /tmp/rg-arena.yml && grep -q 'block-place: deny' /tmp/rg-arena.yml && grep -q 'pvp: allow' /tmp/rg-arena.yml"
+check "WorldGuard loaded its regions without errors" "! grep -iE 'WorldGuard.*(failed to load|error).*region|region.*(failed to load|could not)' /tmp/server.log"
 check "GriefPrevention: creative is Creative" "grep -qx 'creative: Creative' /tmp/gp-modes.txt"
 check "GriefPrevention: every other world is Disabled" \
   "! grep -v '^creative: ' /tmp/gp-modes.txt | grep -v ': Disabled$'"
