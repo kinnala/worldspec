@@ -1,0 +1,248 @@
+{
+  "diamondpot" : {
+    "name" : "diamondpot",
+    "displayed" : {
+      "item" : {
+        "==" : "org.bukkit.inventory.ItemStack",
+        "DataVersion" : 5023,
+        "id" : "minecraft:diamond_sword",
+        "count" : 1,
+        "components" : {
+          "minecraft:lore" : "[{extra:[{bold:0b,color:\"gray\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"Predefined duel kit.\",underlined:0b}],text:\"\"},{extra:[\" \"],text:\"\"},{extra:[{bold:0b,color:\"green\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"Click to select this kit!\",underlined:0b}],text:\"\"}]",
+          "minecraft:custom_name" : "{extra:[{bold:1b,color:\"aqua\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"diamondpot\",underlined:0b}],text:\"\"}"
+        },
+        "schema_version" : 1
+      }
+    },
+    "usePermission" : false,
+    "arenaSpecific" : false,
+    "characteristics" : [ ],
+    "items" : {
+      "INVENTORY" : {
+        "0" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_sword",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "1" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_axe",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "2" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:golden_apple",
+            "count" : 32,
+            "schema_version" : 1
+          }
+        },
+        "34" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:splash_potion",
+            "count" : 1,
+            "components" : {
+              "minecraft:potion_contents" : "{potion:\"minecraft:swiftness\"}"
+            },
+            "schema_version" : 1
+          }
+        },
+        "3" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:water_bucket",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "35" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:splash_potion",
+            "count" : 1,
+            "components" : {
+              "minecraft:potion_contents" : "{potion:\"minecraft:strength\"}"
+            },
+            "schema_version" : 1
+          }
+        },
+        "4" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:bow",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "36" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_boots",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "5" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:cobweb",
+            "count" : 64,
+            "schema_version" : 1
+          }
+        },
+        "37" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_leggings",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "6" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:ender_pearl",
+            "count" : 16,
+            "schema_version" : 1
+          }
+        },
+        "38" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_chestplate",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "7" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:splash_potion",
+            "count" : 1,
+            "components" : {
+              "minecraft:potion_contents" : "{potion:\"minecraft:swiftness\"}"
+            },
+            "schema_version" : 1
+          }
+        },
+        "39" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_helmet",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "8" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:splash_potion",
+            "count" : 1,
+            "components" : {
+              "minecraft:potion_contents" : "{potion:\"minecraft:strength\"}"
+            },
+            "schema_version" : 1
+          }
+        },
+        "40" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:shield",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "9" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:arrow",
+            "count" : 64,
+            "schema_version" : 1
+          }
+        },
+        "10" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:arrow",
+            "count" : 64,
+            "schema_version" : 1
+          }
+        }
+      },
+      "ARMOR" : {
+        "1" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_helmet",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "2" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_chestplate",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "3" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_leggings",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        },
+        "4" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:diamond_boots",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        }
+      },
+      "OFFHAND" : {
+        "0" : {
+          "item" : {
+            "==" : "org.bukkit.inventory.ItemStack",
+            "DataVersion" : 5023,
+            "id" : "minecraft:shield",
+            "count" : 1,
+            "schema_version" : 1
+          }
+        }
+      }
+    }
+  }
+}

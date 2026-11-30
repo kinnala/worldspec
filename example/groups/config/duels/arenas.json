@@ -1,0 +1,38 @@
+[
+  {
+    "name" : "arena1",
+    "disabled" : false,
+    "displayed" : {
+      "item" : {
+        "==" : "org.bukkit.inventory.ItemStack",
+        "DataVersion" : 5023,
+        "id" : "minecraft:map",
+        "count" : 1,
+        "components" : {
+          "minecraft:lore" : "[{extra:[{bold:0b,color:\"gray\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"Status: %status%\",underlined:0b}],text:\"\"},{extra:[\" \"],text:\"\"},{extra:[{bold:0b,color:\"green\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"Click to select this arena!\",underlined:0b}],text:\"\"}]",
+          "minecraft:custom_name" : "{extra:[{bold:1b,color:\"green\",italic:0b,obfuscated:0b,strikethrough:0b,text:\"Arena arena1\",underlined:0b}],text:\"\"}"
+        },
+        "schema_version" : 1
+      }
+    },
+    "kits" : [ ],
+    "positions" : {
+      "1" : {
+        "world" : "pvp_arena",
+        "x" : 9.644094633432934,
+        "y" : -58.0,
+        "z" : 28.43739572524927,
+        "pitch" : 2.0999904,
+        "yaw" : -88.800026
+      },
+      "2" : {
+        "world" : "pvp_arena",
+        "x" : 52.38350050976707,
+        "y" : -58.0,
+        "z" : 28.538327647396386,
+        "pitch" : -0.45000756,
+        "yaw" : 88.94997
+      }
+    }
+  }
+]
