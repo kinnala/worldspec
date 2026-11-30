@@ -41,11 +41,16 @@ in_arena if block 30 -58 28 minecraft:air | tee /tmp/arena-cobweb.txt
 in_arena if block 31 -58 28 minecraft:air | tee /tmp/arena-water.txt
 in_arena unless entity '@e[type=minecraft:item,x=2,y=-60,z=2,dx=58,dy=32,dz=53]' | tee /tmp/arena-items.txt
 in_arena if block 9 -59 28 minecraft:iron_block | tee -a /tmp/arena-protected.txt
+echo "--- diagnostics: server log around the match end (unfiltered)"
+$compose logs --no-color --since 25s mc | tr -d '\r' | tail -40 | cut -c1-200
+echo "--- diagnostics: the cleanup alias run by hand"
+console duels-clean-arena1
+$compose logs --no-color mc | tr -d '\r' | grep -iE "alias|commands\.yml" | head -5
 echo "--- server log"
 $compose logs --no-color --since 120s mc | tr -d '\r' | grep -iE "duel|queue|arena|DuelBot|blacklist|cannot be broken" | tail -20
 for b in DuelBotA DuelBotB; do echo quit > /tmp/inbox-$b; done
 for p in "${pids[@]}"; do wait $p; done
-for b in DuelBotA DuelBotB; do echo "--- $b"; grep -E '^bot: (chat|kicked|error)' /tmp/bot-$b.log | head -12; done
+for b in DuelBotA DuelBotB; do echo "--- $b"; grep -E '^bot: (chat|kicked|error|digging|after digging|dig failed)' /tmp/bot-$b.log | head -16; done
 check "both bots were teleported to the arena in pvp_arena" "[ \$(grep -cw pvp_arena /tmp/duel-where.txt) -eq 2 ]"
 check "the arena's own blocks cannot be broken (blacklist)" "[ \$(grep -c 'Test passed' /tmp/arena-protected.txt) -eq 2 ]"
 check "players can break their own blocks in the arena" "grep -q 'Test passed' /tmp/arena-own-broken.txt"
