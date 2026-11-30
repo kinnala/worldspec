@@ -111,6 +111,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     cmds = [(c["cmd"], c["when"]) for c in plan["commands"]]
     assert ("mv import pvp_lobby normal -g VoidGen", "always") in cmds
     assert ("mv create ffa_arena normal -s 1 -t flat", "always") in cmds
+    assert ("mv create pvp_arena normal -s 1 -t flat", "always") in cmds
     assert ("mv import smp normal", "if-present:smp") in cmds
     assert ("mv create smp_nether nether -s worldspec", "if-missing:smp_nether") in cmds
     assert ("mv create smp_end the_end -s worldspec", "if-missing:smp_end") in cmds

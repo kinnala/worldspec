@@ -12,7 +12,7 @@ def load(root):
 def test_example_resolves(example):
     p = load(example)
     assert [g.name for g in p.groups] == ["hub", "pvp", "smp", "creative"]  # required group first
-    assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "ffa_arena", "smp", "smp_nether", "smp_end", "creative"]
+    assert [w.name for w in p.worlds] == ["hub", "pvp_lobby", "pvp_arena", "ffa_arena", "smp", "smp_nether", "smp_end", "creative"]
     assert set(p.plugins) == {"duels", "fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
                               "multiverse-netherportals", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard"}
     assert p.plugins["worldedit"] == ["requires/worldguard"]
@@ -65,3 +65,13 @@ def test_keep_paths_must_be_directories(example):
     edit_yaml(example / "plugins" / "catalog.yaml", lambda d: d["essentialsx"].update(keep=["userdata.yml"]))
     with pytest.raises(SpecError, match="essentialsx/keep/0"):
         load(example)
+
+
+def test_griefprevention_lists_every_world(example):
+    # GriefPrevention guesses a mode for unlisted worlds (Survival, i.e. claims on, for any
+    # normal world), so claims stay limited to the creative world only if every world is listed
+    import yaml
+    modes = yaml.safe_load((example / "groups/config/griefprevention.yml").read_text())
+    modes = modes["GriefPrevention"]["Claims"]["Mode"]
+    assert set(modes) == {w.name for w in load(example).worlds}
+    assert {w for w, m in modes.items() if m != "Disabled"} == {"creative"}
