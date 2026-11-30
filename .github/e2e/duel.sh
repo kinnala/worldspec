@@ -35,7 +35,9 @@ echo "--- what players leave behind, then DuelBotA wins"
 in_arena run setblock 30 -58 28 minecraft:cobweb
 in_arena run setblock 31 -58 28 minecraft:water
 in_arena run summon minecraft:item 30 -57 28 '{Item:{id:"minecraft:string",count:1}}'
-console minecraft:kill DuelBotB
+# end the match the way a fight does: lethal player-attack damage from DuelBotA (a console
+# /kill does not end a Duels match; it then only ended when the bots disconnected)
+console minecraft:damage DuelBotB 1000 minecraft:player_attack by DuelBotA
 # Duels finishes the match a few seconds after the death, waits its teleport-delay, then runs
 # the end command; poll until the arena is clean
 for t in $(seq 30); do
