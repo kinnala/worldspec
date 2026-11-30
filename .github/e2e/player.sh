@@ -83,7 +83,7 @@ verify)
   echo click-npc > /tmp/bot-inbox
   sleep 4
   $compose logs --no-color --since 15s mc | tr -d '\r' | grep -E "$name|Duels|queue" | tail -6 | tee /tmp/npc-click.txt
-  echo "queue leave" > /tmp/bot-inbox
+  echo "/queue leave" > /tmp/bot-inbox
   sleep 2
   echo quit > /tmp/bot-inbox
   stop_bot || fail=1
