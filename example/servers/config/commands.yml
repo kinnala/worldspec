@@ -5,8 +5,9 @@ aliases:
     - "mv tp hub"     # back to the hub's spawn; everyone may, see permissions.yml
   # Clears arena1 after a duel (Duels runs `duels-clean-%arena%` as an end command, see
   # groups/config/duels.yml): cobwebs and water players placed, then items, arrows and
-  # other entities. The box is arena1's schematic in pvp_arena (x 2..60, y -60..-28,
-  # z 2..55), in four slices because one fill may change at most 32768 blocks.
+  # other entities. The box (x 2..60, y -60..-28, z 2..55) holds arena1's schematic in
+  # pvp_arena (x 3..58, z 3..53, roof at y -28), in four slices because one fill may
+  # change at most 32768 blocks.
   # tests/test_spec.py checks it covers the arena and the kits' placeable blocks.
   # Vanilla commands are namespaced: EssentialsX's /kill would take `kill` otherwise.
   duels-clean-arena1:
