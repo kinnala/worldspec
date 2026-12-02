@@ -1,0 +1,22 @@
+# WorldGuard regions for the duel arena: players fight and may place and break blocks
+# (cobwebs, water); the arena's own blocks are protected by blacklist.txt, and Duels clears
+# what players placed after each match (see servers/config/commands.yml). The world is also
+# rebuilt from builds/pvp_arena.schem on every start.
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      block-break: allow
+      block-place: allow
+      pvp: allow
+      tnt: deny
+      creeper-explosion: deny
+      other-explosion: deny
+      fire-spread: deny
+      lava-fire: deny
+      lighter: deny
+      ice-melt: deny
+      leaf-decay: deny
+    owners: {}
+    members: {}

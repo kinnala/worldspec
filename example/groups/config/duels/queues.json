@@ -1,0 +1,10 @@
+[
+  {
+    "name" : "1v1_diamondpot",
+    "kit" : "diamondpot",
+    "bet" : 0,
+    "teamSize" : 1,
+    "rated" : true,
+    "maxDifference" : null
+  }
+]

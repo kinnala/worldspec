@@ -12,3 +12,6 @@ multiverse:
   pvp: true
 gamerules:
   keep_inventory: true
+  advance_time: false
+  advance_weather: false
+  spawn_mobs: false

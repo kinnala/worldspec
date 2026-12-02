@@ -26,7 +26,7 @@ def do_build(example, http, tmp_path, **kw):
 
 def test_lock_resolves_and_reuses(example, http):
     lock = do_lock(example, http)
-    assert set(lock["plugins"]) == {"fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
+    assert set(lock["plugins"]) == {"duels", "fancynpcs", "griefprevention", "luckperms", "essentialsx", "multiverse-core", "multiverse-inventories",
                                     "multiverse-netherportals", "viabackwards", "viaversion", "voidgen", "worldedit", "worldguard"}
     mv = lock["plugins"]["multiverse-core"]
     assert mv["url"] == "https://cdn.test/multiverse-core.jar"  # paper loader chosen over fabric
@@ -68,7 +68,7 @@ def test_full_build(example, http, tmp_path, monkeypatch):
 
     assert (out / "server.jar").read_bytes() == b"fake paper server"
     assert sorted(p.name for p in (out / "plugins").iterdir()) == sorted(
-        ["fancynpcs.jar", "griefprevention.jar", "luckperms.jar", "EssentialsX-2.22.1-dev+28-f8724e2.jar", "multiverse-core.jar", "multiverse-inventories.jar",
+        ["duels-optimised.jar", "fancynpcs.jar", "griefprevention.jar", "luckperms.jar", "EssentialsX-2.22.1-dev+28-f8724e2.jar", "multiverse-core.jar", "multiverse-inventories.jar",
          "multiverse-netherportals.jar", "viabackwards.jar", "viaversion.jar", "voidgen.jar", "worldedit.jar", "worldguard.jar"])
 
     # baked worlds ship as folders, stripped of uid.dat; vanilla worlds are generated at start
@@ -111,6 +111,28 @@ def test_full_build(example, http, tmp_path, monkeypatch):
     cmds = [(c["cmd"], c["when"]) for c in plan["commands"]]
     assert ("mv import pvp_lobby normal -g VoidGen", "always") in cmds
     assert ("mv create ffa_arena normal -s 1 -t flat", "always") in cmds
+    assert ("mv import pvp_arena normal", "always") in cmds  # has a build: baked and shipped
+    npcs = yaml.safe_load((out / "files/plugins/FancyNpcs/npcs.yml").read_text())["npcs"]
+    assert {n["name"]: n["location"]["world"] for n in npcs.values()} == {
+        "to_creative": "hub", "to_smp": "hub", "to_pvp": "hub", "queue_1v1_diamondpot": "pvp_lobby"}
+    queue_npc = next(n for n in npcs.values() if n["name"] == "queue_1v1_diamondpot")
+    assert queue_npc["actions"]["ANY_CLICK"]["1"] == {"action": "player_command", "value": "queue join 1v1_diamondpot"}
+    # Duels must re-read its arenas once Multiverse has loaded every world
+    names = [c for c, _ in cmds]
+    loads = [i for i, c in enumerate(names) if c.startswith(("mv import", "mv create", "mv load"))]
+    assert names.index("duels reload") > max(loads)
+    arena = yaml.safe_load((out / "files/plugins/WorldGuard/worlds/pvp_arena/regions.yml").read_text())
+    flags = arena["regions"]["__global__"]["flags"]
+    assert (flags["block-break"], flags["block-place"], flags["pvp"]) == ("allow", "allow", "allow")
+    assert "ignore-perms=worldspec.arena.edit" in \
+        (out / "files/plugins/WorldGuard/worlds/pvp_arena/blacklist.txt").read_text()
+    aliases = yaml.safe_load((out / "files/commands.yml").read_text())["aliases"]
+    assert len(aliases["duels-clean-arena1"]) == 9
+    perms = yaml.safe_load((out / "files/permissions.yml").read_text())
+    assert perms["worldspec.duels"]["children"] == {"duels.queue": True}
+    for f in ("arenas", "kits", "queues", "lobby"):  # Duels data copied byte for byte (merge: replace)
+        assert (out / f"files/plugins/Duels/{f}.json").read_bytes() == \
+            (example / f"groups/config/duels/{f}.json").read_bytes()
     assert ("mv import smp normal", "if-present:smp") in cmds
     assert ("mv create smp_nether nether -s worldspec", "if-missing:smp_nether") in cmds
     assert ("mv create smp_end the_end -s worldspec", "if-missing:smp_end") in cmds
@@ -215,3 +237,29 @@ def test_plan_diff(example, http, tmp_path):
     text = "\n".join(lines)
     assert "! plugin 'worldguard' changed in the catalog" in text
     assert "! world smp: map/builds changed, but it is persistent" in text
+
+
+def test_plan_sees_config_files_and_commands(example, http, tmp_path):
+    do_lock(example, http)
+    plan = do_build(example, http, tmp_path)
+    out = tmp_path / "out"
+    # right after a build, plan reproduces its files and commands exactly
+    assert diff(example / "servers/main.yaml", out) == ["no changes"]
+    # and it agrees with the build on which worlds ship a folder (mv import vs mv create)
+    from worldspec.build import ships_folder
+    from worldspec.spec import load_project
+    project = load_project(example / "servers/main.yaml")
+    assert {w["name"]: w["folder"] is not None for w in plan["worlds"]} == \
+        {w.name: ships_folder(w) for w in project.worlds}
+
+    npcs = example / "worlds/pvp_lobby/config/npcs.yml"   # an edited config file
+    npcs.write_text(npcs.read_text().replace("<aqua>1v1 Diamond Pot", "<aqua>Ranked 1v1"))
+    (example / "servers/config/extra.yml").write_text("a: 1\n")   # a new one
+    edit_yaml(example / "servers/main.yaml", lambda d: (
+        d["files"].append({"from": "config/extra.yml", "to": "plugins/Extra/config.yml"}),
+        d["commands"].append("say hello")))
+    text = "\n".join(diff(example / "servers/main.yaml", out))
+    assert "~ file plugins/FancyNpcs/npcs.yml" in text
+    assert "+ file plugins/Extra/config.yml" in text
+    assert "~ startup commands: 1 added, 0 removed\n  + say hello" in text
+    assert "no changes" not in text

@@ -17,6 +17,7 @@ Usage:
                              run one console command (or open a prompt) on the running server
 """
 
+import fcntl
 import json
 import os
 import re
@@ -328,8 +329,30 @@ def java_command(plan, env):
     return base + [f"-Xms{mem}", f"-Xmx{mem}", *flags, "-jar", "server.jar", "--nogui"]
 
 
+def lock_volume(data: Path):
+    """Hold an exclusive lock on the volume for as long as this process runs.
+
+    Two servers on one volume (e.g. a second container from `docker compose run`) would
+    write the same worlds and player files. Returns the open lock file; keep a reference.
+    """
+    data.mkdir(parents=True, exist_ok=True)
+    f = open(data / ".worldspec.lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        raise SystemExit(f"[worldspec] another server is already running on {data} (a second container "
+                         "on the same volume?). To send console commands to it, use "
+                         "`docker compose exec mc python3 /papermc/spec/worldspec-run.py console ...`; "
+                         "`docker compose run` starts a new container.")
+    f.write(f"{os.getpid()}\n")
+    f.flush()
+    return f
+
+
 def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
     env = dict(os.environ if env is None else env)
+    volume_lock = lock_volume(data)  # noqa: F841 (held until the process exits)
     READY.unlink(missing_ok=True)
     cmds, password, relocate = prepare(plan, spec, server, data, env)
     proc = subprocess.Popen(java_command(plan, env), cwd=server, env=env, stdin=subprocess.PIPE,
@@ -381,7 +404,11 @@ def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
                 proc.stdin.write(typed)
                 proc.stdin.flush()
         except (OSError, ValueError):
-            pass  # no usable stdin (e.g. /dev/null or a closed pipe)
+            return  # no usable stdin (e.g. a closed pipe)
+        # stdin ended at once: the container was started without an open stdin, so
+        # `docker attach` shows the console but typed lines go nowhere
+        log("console input is not connected; set stdin_open: true and tty: true on the service "
+            "to type commands after docker attach (or use: worldspec-run.py console)")
 
     if env.get("WORLDSPEC_STDIN", "1") != "0":
         threading.Thread(target=forward_stdin, daemon=True).start()
@@ -402,14 +429,40 @@ def run(plan, spec=SPEC, server=SERVER, data=DATA, env=None):
 
 # ------------------------------------------------------------------ console
 
-def console(args, server=SERVER, out=print):
-    """Send console commands over RCON, using the password of the server's current run."""
+def _connect_rcon(server: Path) -> "Rcon":
     props = {}
     for line in (server / "server.properties").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith("#"):
             k, v = line.split("=", 1)
             props[k.strip()] = v.strip()
-    rcon = Rcon("127.0.0.1", int(props.get("rcon.port", RCON_PORT)), props["rcon.password"])
+    return Rcon("127.0.0.1", int(props.get("rcon.port", RCON_PORT)), props["rcon.password"])
+
+
+def console(args, server=SERVER, out=print, wait=120):
+    """Send console commands over RCON, using the password of the server's current run.
+
+    Right after a (re)start the server is not ready: wait up to `wait` seconds until the
+    startup commands have run (the READY marker the healthcheck uses). RCON already answers
+    before that, but commands sent then can come back empty. Re-read server.properties on
+    each try, since every start writes a new password.
+    """
+    deadline = time.monotonic() + wait
+    told = False
+    while True:
+        try:
+            if not READY.exists():
+                raise OSError("not ready")
+            rcon = _connect_rcon(server)
+            break
+        except (OSError, KeyError):  # not ready, no server.properties, or RCON not listening
+            if time.monotonic() >= deadline:
+                print(f"[worldspec] the server was not ready within {wait} s. Is it running? "
+                      "Check `docker compose ps` and `docker compose logs mc`.", file=sys.stderr)
+                return 1
+            if not told:
+                print("[worldspec] the server is still starting; waiting for it...", file=sys.stderr)
+                told = True
+            time.sleep(2)
     try:
         if args:
             out(_clean(rcon.command(" ".join(args))))
@@ -451,8 +504,22 @@ def audit(plan, spec=SPEC, server=SERVER):
     return report
 
 
+COMMANDS = ("console", "prepare", "audit")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] not in COMMANDS:
+        # e.g. `docker compose run mc python3 .../worldspec-run.py console ...`: the image's
+        # entrypoint already is worldspec-run.py, so the arguments arrive as "python3 ...".
+        # Never fall back to starting a second server.
+        print(f"[worldspec] unknown arguments: {' '.join(argv)}\n"
+              f"  commands: {', '.join(COMMANDS)}; no arguments starts the server.\n"
+              "  To reach the running server, use `docker compose exec` (`docker compose run` starts a "
+              "new container):\n"
+              "    docker compose exec mc python3 /papermc/spec/worldspec-run.py console mv list",
+              file=sys.stderr)
+        return 2
     if argv[:1] == ["console"]:
         return console(argv[1:])
     plan = load_plan()

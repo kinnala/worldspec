@@ -3,3 +3,19 @@
 aliases:
   hub:
     - "mv tp hub"     # back to the hub's spawn; everyone may, see permissions.yml
+  # Clears arena1 after a duel (Duels runs `duels-clean-%arena%` as an end command, see
+  # groups/config/duels.yml): cobwebs and water players placed, then items, arrows and
+  # other entities. The box is arena1's schematic in pvp_arena (x 2..60, y -60..-28,
+  # z 2..55), in four slices because one fill may change at most 32768 blocks.
+  # tests/test_spec.py checks it covers the arena and the kits' placeable blocks.
+  # Vanilla commands are namespaced: EssentialsX's /kill would take `kill` otherwise.
+  duels-clean-arena1:
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 2 -60 2 16 -28 55 minecraft:air replace minecraft:cobweb"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 17 -60 2 31 -28 55 minecraft:air replace minecraft:cobweb"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 32 -60 2 46 -28 55 minecraft:air replace minecraft:cobweb"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 47 -60 2 60 -28 55 minecraft:air replace minecraft:cobweb"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 2 -60 2 16 -28 55 minecraft:air replace minecraft:water"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 17 -60 2 31 -28 55 minecraft:air replace minecraft:water"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 32 -60 2 46 -28 55 minecraft:air replace minecraft:water"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:fill 47 -60 2 60 -28 55 minecraft:air replace minecraft:water"
+    - "minecraft:execute in minecraft:pvp_arena run minecraft:kill @e[type=!minecraft:player,x=2,y=-60,z=2,dx=58,dy=32,dz=53]"

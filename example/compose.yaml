@@ -9,6 +9,8 @@ services:
       DB_PASSWORD: change-me
     volumes: ["mc-data:/data"]
     stop_grace_period: 2m          # time for a clean world save
+    stdin_open: true               # type console commands after `docker attach`
+    tty: true
     depends_on:
       db: { condition: service_healthy }
   db:

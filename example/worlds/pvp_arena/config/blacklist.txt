@@ -1,0 +1,8 @@
+# WorldGuard blacklist for pvp_arena: the arena's own blocks cannot be broken, so players can
+# build and break their own blocks (cobwebs, water) but not the walls and floor. These are the
+# block types in builds/pvp_arena.schem; tests/test_spec.py checks the list stays complete.
+# Players with worldspec.arena.edit (operators, see permissions.yml) may break them.
+[cobbled_deepslate,cobbled_deepslate_stairs,copper_ore,deepslate_copper_ore,deepslate_iron_ore,iron_block,iron_ore,red_concrete,red_concrete_powder,redstone_block,stone,stone_stairs,waxed_copper_block]
+ignore-perms=worldspec.arena.edit
+on-break=deny,tell
+message=&cThe arena itself cannot be broken.

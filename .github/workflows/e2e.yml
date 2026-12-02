@@ -60,6 +60,17 @@ jobs:
           worldspec build example/servers/main.yaml -o build
           --baker-jar dist/worldspec-baker.jar --accept-eula --java "$JAVA_HOME/bin/java"
 
+      - name: Mark Duels end commands (test image only)
+        # an extra end command that logs, so the duel test can see whether Duels runs them
+        run: |
+          python3 - <<'PY'
+          import yaml
+          p = "build/files/plugins/Duels/config.yml"
+          d = yaml.safe_load(open(p))
+          d["duel"]["match"]["end-commands"]["commands"].insert(0, "say [e2e] end commands ran for %arena%")
+          yaml.safe_dump(d, open(p, "w"), sort_keys=False, allow_unicode=True)
+          PY
+
       - name: Build image
         run: docker build -t worldspec-example build/
 
@@ -74,6 +85,9 @@ jobs:
       - name: Bot joins and leaves
         run: .github/e2e/player.sh play
 
+      - name: A duel between two bots
+        run: .github/e2e/duel.sh
+
       - name: Restart on the same volume
         run: |
           $COMPOSE restart mc
@@ -84,6 +98,15 @@ jobs:
 
       - name: Audit (plugin files that would be lost on the next restart)
         run: docker compose -f example/compose.yaml exec -T mc python3 /papermc/spec/worldspec-run.py audit
+
+      - name: Duels diagnostics (trial)
+        if: always()
+        run: .github/e2e/duels.sh
+
+      - name: Console command right after up -d (diagnostic)
+        # recreates the container, so it runs after the steps that inspect the running one
+        if: always()
+        run: .github/e2e/console-repro.sh
 
       - name: Collect logs and config
         if: always()

@@ -2,7 +2,7 @@
 # Waits until the server container reports healthy (all startup commands succeeded).
 # Fails if it stops or is still not healthy after 10 minutes.
 set -euo pipefail
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 id=$($compose ps -q mc)
 for _ in $(seq 120); do
   status=$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$id")

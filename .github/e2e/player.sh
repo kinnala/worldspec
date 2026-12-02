@@ -4,7 +4,7 @@
 #   player.sh verify   after a restart: the data is on the volume and the bot gets it back
 # Needs the bot installed next to bot.mjs in $BOT_DIR (see the e2e workflow).
 set -uo pipefail
-compose="docker compose -f example/compose.yaml"
+compose="${COMPOSE:-docker compose -f example/compose.yaml}"
 console() { $compose exec -T mc python3 /papermc/spec/worldspec-run.py console "$@"; }
 name=WorldspecBot
 fail=0
@@ -77,6 +77,14 @@ verify)
   sleep 4
   console whois $name | grep -i location | tee /tmp/where-after.txt
   $compose logs --no-color --since 30s mc | grep -iE "hub|permission|$name issued" | tail -5
+  echo "--- the queue NPC in pvp_lobby"
+  console mv tp $name pvp_lobby
+  sleep 3
+  echo click-npc > /tmp/bot-inbox
+  sleep 4
+  $compose logs --no-color --since 15s mc | tr -d '\r' | grep -E "$name|Duels|queue" | tail -6 | tee /tmp/npc-click.txt
+  echo "/queue leave" > /tmp/bot-inbox
+  sleep 2
   echo quit > /tmp/bot-inbox
   stop_bot || fail=1
   $compose logs --no-color mc > /tmp/server.log 2>&1
@@ -86,6 +94,8 @@ verify)
   check "GriefPrevention bonus claim blocks kept (500)" "grep -q '+ 500 bonus' /tmp/server.log"
   check "bot was in creative before /hub" "grep -qw creative /tmp/where-before.txt"
   check "/hub took the bot back to hub" "grep -qw hub /tmp/where-after.txt"
+  check "clicking the NPC made the bot join 1v1_diamondpot" "grep -q 'issued server command: /queue join 1v1_diamondpot' /tmp/npc-click.txt"
+  check "Duels accepted it (no permission error)" "! grep -iE 'bot: chat: .*(permission|not allowed)' /tmp/bot.log"
   if ! grep -q '123' /tmp/bal-offline.txt; then
     echo "note: EssentialsX could not find $name by name before it rejoined (usermap.bin is not kept)"
   fi

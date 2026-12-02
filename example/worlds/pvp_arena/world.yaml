@@ -1,0 +1,26 @@
+apiVersion: worldspec/v1
+kind: World
+name: pvp_arena
+map:
+  source: vanilla
+  type: flat
+  seed: 1
+builds:
+  - schematic: builds/pvp_arena.schem
+    at: { x: 0, y: -60, z: 0 }
+plugins: [worldguard]
+files:
+  - from: config/regions.yml          # building allowed, PvP on, no explosions or fire
+    to: plugins/WorldGuard/worlds/pvp_arena/regions.yml
+  - from: config/blacklist.txt        # ... but the arena's own blocks cannot be broken
+    to: plugins/WorldGuard/worlds/pvp_arena/blacklist.txt
+multiverse:
+  alias: "&4PvP Arena"
+  gamemode: survival
+  difficulty: normal
+  pvp: true
+gamerules:
+  keep_inventory: true
+  advance_time: false
+  advance_weather: false
+  spawn_mobs: false

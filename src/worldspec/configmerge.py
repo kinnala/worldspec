@@ -99,7 +99,8 @@ def merge_all(fragments, defaults=None) -> dict:
         for frag in frags:
             data = frag.load()
             if not isinstance(data, dict):
-                problems.append(f"{target}: fragment from {frag.origin} must be a mapping at the top level")
+                problems.append(f"{target}: fragment from {frag.origin} must be a mapping at the top level "
+                                f"to be merged; add `merge: replace` to copy it as it is")
                 continue
             _merge(merged, data, provenance, frag.origin, target, (), problems)
         if target in defaults:

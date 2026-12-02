@@ -5,8 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from . import commands
+from .build import config_files, server_properties, ships_folder
 from .lock import check_project, read_lock
 from .spec import load_project
+
+MAX_COMMAND_LINES = 20
 
 
 def diff(server_file, previous: Path, root=None) -> list:
@@ -54,6 +58,50 @@ def diff(server_file, previous: Path, root=None) -> list:
     for name, prev in old_worlds.items():
         note = " (its folder stays on the volume)" if prev["lifecycle"] == "persistent" else ""
         lines.append(f"- world {name}{note}")
+
+    if old:
+        lines += _files_diff(project, old, Path(previous))
+        lines += _commands_diff(project, old)
     if len(lines) == 0:
         lines.append("no changes")
+    return lines
+
+
+def _files_diff(project, old, previous: Path) -> list:
+    """Config files and server.properties: what the build would write vs. the previous build."""
+    inv_folder = old.get("plugins", {}).get("multiverse-inventories", {}).get("folder", "Multiverse-Inventories")
+    new = config_files(project, inv_folder)
+    files_dir = previous / "files"
+    old_files = {p.relative_to(files_dir).as_posix(): p for p in sorted(files_dir.rglob("*")) if p.is_file()} \
+        if files_dir.is_dir() else {}
+    lines = []
+    for target in sorted(set(new) | set(old_files)):
+        if target not in old_files:
+            lines.append(f"+ file {target}")
+        elif target not in new:
+            lines.append(f"- file {target}")
+        elif old_files[target].read_bytes() != new[target]:
+            lines.append(f"~ file {target}")
+    props = previous / "server.properties"
+    if props.exists() and props.read_text() != server_properties(project):
+        lines.append("~ file server.properties")
+    return lines
+
+
+def _commands_diff(project, old) -> list:
+    """Startup commands (they run on every start, in this order)."""
+    folders = {w.name: ships_folder(w) for w in project.worlds}
+    new = [c["cmd"] for c in commands.generate(project, folders)]
+    prev = [c["cmd"] for c in old.get("commands", [])]
+    if new == prev:
+        return []
+    added = [c for c in new if c not in prev]
+    removed = [c for c in prev if c not in new]
+    if not added and not removed:
+        return ["~ startup commands: same commands, new order"]
+    lines = [f"~ startup commands: {len(added)} added, {len(removed)} removed"]
+    shown = [f"  + {c}" for c in added] + [f"  - {c}" for c in removed]
+    lines += shown[:MAX_COMMAND_LINES]
+    if len(shown) > MAX_COMMAND_LINES:
+        lines.append(f"  ... and {len(shown) - MAX_COMMAND_LINES} more")
     return lines
