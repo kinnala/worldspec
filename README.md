@@ -112,6 +112,33 @@ docker compose up -d
 - Never `docker compose down -v` to update: `-v` deletes the volumes with all player data,
   persistent worlds and the database.
 
+### Prebuilt image
+
+Every commit to `main` builds `example/` and publishes the image to GitHub's container
+registry (`.github/workflows/image.yml`), tagged `main` (latest) and `sha-<commit>`:
+
+```sh
+docker pull ghcr.io/kinnala/worldspec-example:main
+```
+
+To run it elsewhere, use the compose file above with `image: ghcr.io/kinnala/worldspec-example:main`
+(or a `sha-…` tag to pin one commit). The repository is private, so the image is too: log in
+first with a GitHub token that has the `read:packages` scope:
+
+```sh
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+The workflow run also keeps `plugins.lock` and `plan.json` as an artifact, recording exactly
+which Paper build, plugin jars and startup commands went into each image.
+
+A server running the prebuilt image updates without building anything:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
 ### Server console
 
 Two ways in, both tested on Paper 26.3:
