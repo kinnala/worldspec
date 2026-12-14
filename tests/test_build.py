@@ -72,7 +72,8 @@ def test_full_build(example, http, tmp_path, monkeypatch):
          "multiverse-netherportals.jar", "viabackwards.jar", "viaversion.jar", "voidgen.jar", "worldedit.jar", "worldguard.jar"])
 
     # baked worlds ship as folders, stripped of uid.dat; vanilla worlds are generated at start
-    assert (out / "worlds/hub/pasted.txt").read_text() == "spawn_platform.schem@-4,64,-4\n"
+    assert (out / "worlds/hub/pasted.txt").read_text() == (
+        "spawn_platform.schem@-4,64,-4\nironcopper_logo.schem@-18,68,-10\n")
     assert not (out / "worlds/hub/uid.dat").exists()
     assert not (out / "worlds/hub/data/paper/metadata.dat").exists()  # world UUID: per copy
     assert (out / "worlds/pvp_lobby/region").is_dir()

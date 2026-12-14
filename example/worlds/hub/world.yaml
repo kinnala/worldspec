@@ -9,6 +9,8 @@ map:
 builds:
   - schematic: builds/spawn_platform.schem   # `at` = where the schematic's origin lands
     at: { x: -4, y: 64, z: -4 }
+  - schematic: builds/ironcopper_logo.schem  # IronCopper logo floating behind the teleport NPCs (x=0.5, z=-2.5)
+    at: { x: -18, y: 68, z: -10 }
 plugins: [worldguard]
 multiverse:
   alias: "&aHub"
